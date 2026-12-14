@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Cyprus 2027 · Highgate v Lodge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0a6fa3;--navy:#16213e;--pea:#8fbf2f;--pea-d:#5f8a12;--silver:#c4cad3;--ink:#12202b;--mute:#5d6b78;--bg:#edf2f4;--card:#fff;--line:#d9e1e6}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;display:flex;justify-content:space-between;align-items:end}
+header h1{font-size:28px;font-weight:800;line-height:1}
+header small{color:var(--silver);font-size:13px}
+#cd{text-align:right}#cd b{font:800 30px "Barlow Condensed",sans-serif;display:block;line-height:1}
+main{max-width:760px;margin:0 auto;padding:14px}
+h2{font-size:22px;font-weight:700;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.board{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;color:#fff;margin-bottom:6px}
+.board>div{padding:16px 14px}
+.hg{background:var(--pea);color:#1c2a05}.lg{background:var(--navy);border-left:4px solid var(--silver)}
+.board .num{font-size:76px;font-weight:800;line-height:.95}.board span{font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;display:flex;overflow:hidden}
+.bar i{display:block}.cap{font-size:13px;color:var(--mute);margin-bottom:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font:600 14px Barlow,sans-serif;color:var(--ink)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:right;padding:6px 4px}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+td{padding:9px 4px;border-top:1px solid var(--line);text-align:right}
+td.n{font:700 20px "Barlow Condensed",sans-serif}
+.tm{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.t-H{background:var(--pea)}.t-L{background:var(--navy);box-shadow:0 0 0 2px var(--silver)}
+.up{color:#1b8a3a}.dn{color:#c0392b}.fl{color:var(--mute)}
+.m{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.m:first-of-type{border-top:0}.m div:last-child{text-align:right}
+.res{font:700 15px "Barlow Condensed",sans-serif;padding:3px 10px;border-radius:12px;background:var(--line)}
+.res.H{background:var(--pea)}.res.L{background:var(--navy);color:#fff}
+.w{font-weight:700}
+.grp{display:flex;justify-content:space-between;gap:10px}.grp b{font:700 22px "Barlow Condensed",sans-serif;color:var(--sea)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;padding:12px 2px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);text-decoration:none;border-top:3px solid transparent}
+nav a.on{color:var(--sea);border-top-color:var(--sea)}
+.empty,.note{color:var(--mute);font-size:14px;padding:8px 0}
+.demo{background:#fff4d6;border:1px solid #e8cf80;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.board .num{animation:pop .5s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><div><h1>CYPRUS 2027</h1><small>Highgate v Lodge</small></div><div id="cd"></div></header>
+<main id="app"><p class="empty">Loading…</p></main>
+<nav id="nav"></nav>
+<script>
+/* ===== SETTINGS: paste your Google Sheet ID between the quotes (leave blank for demo data) ===== */
+const SHEET_ID = "";
+const REFRESH_SECONDS = 60;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = v => parseFloat(v) || 0;
+const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction"];
+let D = {};
+
+function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+ else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
+ row.push(c);r.push(row);const h=r.shift().map(s=>s.trim());
+ return r.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])))}
+
+async function load(){
+  if(!SHEET_ID){D=demo();return}
+  const out={};
+  await Promise.all(TABS.map(async t=>{
+    const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}`);
+    if(!res.ok)throw new Error("Could not read tab "+t);
+    out[t]=csv(await res.text());
+  }));
+  out.cfg=Object.fromEntries(out.Config.map(r=>[r.Key,r.Value]));
+  D=out;
+}
+
+/* ===== calculations: everything is derived from raw sheet rows ===== */
+function calc(){
+  const P=D.Players, R=D.Rounds, byName=Object.fromEntries(P.map(p=>[p.Name,p]));
+  const sc={}; // name -> round -> {f,b,t}
+  D.Scores.forEach(s=>{const f=num(s.StablefordF9),b=num(s.StablefordB9);(sc[s.Player]??={})[s.Round]={f,b,t:f+b}});
+  const rounds=R.map(r=>r.Round), scored=rounds.filter(r=>D.Scores.some(s=>s.Round==r));
+  const latest=scored.length?Math.max(...scored.map(Number)):0;
+  const totalThru=(n,r)=>rounds.filter(x=>+x<=r).reduce((a,x)=>a+(sc[n]?.[x]?.t||0),0);
+  const rankThru=r=>{const l=P.map(p=>[p.Name,totalThru(p.Name,r)]).sort((a,b)=>b[1]-a[1]);
+    const m={};l.forEach((e,i)=>m[e[0]]=i>0&&e[1]===l[i-1][1]?m[l[i-1][0]]:i+1);return m};
+  const cur=rankThru(latest), prev=latest>1?rankThru(latest-1):null;
+  const rows=P.map(p=>({name:p.Name,team:p.Team,hcp:p.Handicap,pos:cur[p.Name],
+    move:prev?prev[p.Name]-cur[p.Name]:0,today:sc[p.Name]?.[latest]?.t??null,
+    total:totalThru(p.Name,latest),rd:rounds.map(r=>sc[p.Name]?.[r]?.t??null)}));
+  // team points
+  const ppw=Object.fromEntries(R.map(r=>[r.Round,num(r.PointsPerWin)||1]));
+  let H=0,L=0,avail=0;
+  D.Matches.forEach(m=>{const w=ppw[m.Round];avail+=w;
+    if(m.Result==="H")H+=w;else if(m.Result==="L")L+=w;else if(/^(halved|d)/i.test(m.Result)){H+=w/2;L+=w/2}});
+  return {rows,rounds,latest,sc,H,L,avail,ppw,byName};
+}
+
+/* ===== views ===== */
+const teamDot=t=>`<span class="tm t-${t[0]}"></span>`;
+const mv=m=>m>0?`<span class="up">▲${m}</span>`:m<0?`<span class="dn">▼${-m}</span>`:`<span class="fl">–</span>`;
+
+function scoreboard(c){
+  const w=c.avail/2, hp=c.H/c.avail*100, lp=c.L/c.avail*100;
+  return `<div class="board"><div class="hg"><span>Highgate</span><div class="num">${c.H}</div></div>
+  <div class="lg"><span>Lodge</span><div class="num">${c.L}</div></div></div>
+  <div class="bar" role="img" aria-label="Team points"><i style="width:${hp}%;background:var(--pea)"></i><i style="flex:1"></i><i style="width:${lp}%;background:var(--navy)"></i></div>
+  <p class="cap" style="margin-top:4px">${w} points wins the cup · ${c.avail-c.H-c.L} still to play for</p>`;
+}
+
+function tees(round){
+  const g={};D.Pairings.filter(p=>p.Round==round).forEach(p=>{(g[p.Group]??={t:p.TeeTime,p:[]}).p.push(p.Player)});
+  const ks=Object.keys(g).sort((a,b)=>a-b);
+  if(!ks.length)return `<p class="empty">Pairings not set yet. Check back after the evening meeting.</p>`;
+  return ks.map(k=>`<div class="card grp"><div><b>${esc(g[k].t)}</b><div class="cap">Group ${esc(k)}</div></div>
+  <div style="text-align:right">${g[k].p.map(n=>`${teamDot(c0.byName[n]?.Team||"?")}${esc(n)}`).join("<br>")}</div></div>`).join("");
+}
+let c0;
+
+function viewHome(c){
+  const next=D.Rounds.find(r=>!D.Scores.some(s=>s.Round==r.Round))||D.Rounds[D.Rounds.length-1];
+  const lead=[...c.rows].filter(r=>r.total>0).sort((a,b)=>a.pos-b.pos)[0];
+  return `${scoreboard(c)}
+  <h2>Individual leader</h2><div class="card">${lead?`${teamDot(lead.team)}<b>${esc(lead.name)}</b> <span class="num" style="font-size:24px;float:right">${lead.total} pts</span><div class="cap">After round ${c.latest}</div>`:`<span class="empty">Scores arrive after round 1.</span>`}</div>
+  <h2>Next up: ${esc(next.Course)}</h2><p class="cap">Round ${esc(next.Round)} · ${esc(next.Format)} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}`;
+}
+
+let lbSort="total", lbTeam="";
+function viewBoard(c){
+  let rows=c.rows.filter(r=>!lbTeam||r.team===lbTeam);
+  rows.sort((a,b)=>lbSort==="name"?a.name.localeCompare(b.name):lbSort==="today"?(b.today??-1)-(a.today??-1):a.pos-b.pos||a.name.localeCompare(b.name));
+  const btn=(g,v,l,cur)=>`<button class="${cur===v?"on":""}" onclick="${g}='${v}';draw()">${l}</button>`;
+  return `<h2>Leaderboard</h2>
+  <div class="tabs">${btn("lbSort","total","Total",lbSort)}${btn("lbSort","today","Today",lbSort)}${btn("lbSort","name","A–Z",lbSort)}</div>
+  <div class="tabs">${btn("lbTeam","","Everyone",lbTeam)}${btn("lbTeam","Highgate","Highgate",lbTeam)}${btn("lbTeam","Lodge","Lodge",lbTeam)}</div>
+  <div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Pos</th><th></th><th>Player</th>${c.rounds.map(r=>`<th>R${r}</th>`).join("")}<th>Total</th></tr>
+  ${rows.map(r=>`<tr><td class="n">${r.pos}</td><td>${mv(r.move)}</td><td>${teamDot(r.team)}${esc(r.name)}</td>${r.rd.map(v=>`<td>${v??"–"}</td>`).join("")}<td class="n">${r.total}</td></tr>`).join("")}</table></div>
+  <p class="note">Stableford points. Arrows show movement since the previous round. Front 9 and back 9 winners are below.</p>${prizes(c)}`;
+}
+function prizes(c){
+  return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)).map(r=>{
+    const s=D.Scores.filter(x=>x.Round==r),best=k=>{const m=Math.max(...s.map(x=>num(x[k])));return s.filter(x=>num(x[k])===m).map(x=>x.Player).join(", ")+` (${m})`};
+    const tot=x=>num(x.StablefordF9)+num(x.StablefordB9),mt=Math.max(...s.map(tot));
+    return `<div class="card"><b>Round ${r}</b><div class="cap">Winner: ${s.filter(x=>tot(x)===mt).map(x=>esc(x.Player)).join(", ")} (${mt})<br>Front 9: ${esc(best("StablefordF9"))}<br>Back 9: ${esc(best("StablefordB9"))}</div></div>`}).join("");
+}
+
+function viewCup(c){
+  return `<h2>Ryder Cup</h2>${scoreboard(c)}`+D.Rounds.map(r=>{
+    const ms=D.Matches.filter(m=>m.Round==r.Round);
+    return `<h2>Round ${esc(r.Round)} · ${esc(r.Course)}</h2><p class="cap">${esc(r.Format)} · ${c.ppw[r.Round]} pt${c.ppw[r.Round]>1?"s":""} per win</p>
+    <div class="card">${ms.map(m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");
+      return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(m.Highgate)}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${esc(m.Lodge)}${teamDot("L").replace('class="tm','class="tm" style="margin:0 0 0 6px" data-x="')}</div></div>`}).join("")||'<p class="empty">Matches not set yet.</p>'}</div>`}).join("");
+}
+
+function viewPairings(c){
+  return `<h2>Pairings & tee times</h2>`+D.Rounds.map(r=>`<h3 style="font-size:19px;margin:14px 0 6px">Round ${esc(r.Round)} · ${esc(r.Course)} · ${esc(r.FirstTee)}</h3>${tees(r.Round)}`).join("");
+}
+
+function viewAuction(c){
+  const bidders={},daily=[];
+  D.Rounds.forEach(r=>{
+    const buys=D.Auction.filter(a=>a.Round==r.Round);if(!buys.length)return;
+    const pot=buys.reduce((s,a)=>s+num(a.Price),0), sc=c.sc;
+    const tot=n=>sc[n]?.[r.Round]?.t??-1, top=Math.max(...buys.map(a=>tot(a.Player)));
+    const done=D.Scores.some(s=>s.Round==r.Round), winners=done?buys.filter(a=>tot(a.Player)===top):[];
+    const day={round:r.Round,pot,win:winners.map(w=>w.Player),lines:{}};
+    buys.forEach(a=>{const bs=a.Bidders.split(/[\/,&]/).map(s=>s.trim()).filter(Boolean);
+      bs.forEach(b=>{(day.lines[b]??=0);day.lines[b]-=num(a.Price)/bs.length});});
+    winners.forEach(a=>{const bs=a.Bidders.split(/[\/,&]/).map(s=>s.trim()).filter(Boolean);
+      bs.forEach(b=>{day.lines[b]+=pot/winners.length/bs.length})});
+    Object.entries(day.lines).forEach(([b,v])=>bidders[b]=(bidders[b]||0)+(done?v:0));
+    day.done=done;daily.push(day);
+  });
+  const money=v=>(v<0?"−":"+")+"£"+Math.abs(v).toFixed(2);
+  const board=Object.entries(bidders).sort((a,b)=>b[1]-a[1]);
+  return `<h2>Auction</h2><p class="note">The whole day's pot goes to whoever owns the winning player. Joint bidders split cost and winnings equally.</p>
+  <div class="card" style="padding:4px 8px"><table><tr><th>#</th><th></th><th>Bidder</th><th>Net</th></tr>
+  ${board.map((b,i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(b[0])}</td><td class="n ${b[1]<0?"dn":"up"}">${money(b[1])}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No auction results yet.</td></tr>'}</table></div>`+
+  daily.map(d=>`<div class="card"><b>Round ${esc(d.round)}</b> · pot £${d.pot}<div class="cap">${d.done?"Winning player: "+esc(d.win.join(", ")):"Round not yet scored"}</div></div>`).join("");
+}
+
+/* ===== shell ===== */
+const VIEWS={home:["Home",viewHome],board:["Scores",viewBoard],cup:["Cup",viewCup],pairs:["Tees",viewPairings],auction:["Auction",viewAuction]};
+function draw(){
+  c0=calc();const k=(location.hash||"#home").slice(1);const v=VIEWS[k]||VIEWS.home;
+  document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
+  document.getElementById("nav").innerHTML=Object.entries(VIEWS).map(([id,x])=>`<a href="#${id}" class="${(VIEWS[k]?k:"home")===id?"on":""}">${x[0]}</a>`).join("");
+  const dep=new Date(D.cfg.Departure),d=Math.ceil((dep-new Date())/864e5);
+  document.getElementById("cd").innerHTML=d>0?`<b>${d}</b><small>days to go</small>`:`<b>LIVE</b><small>on tour</small>`;
+}
+async function refresh(){try{await load();draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
+addEventListener("hashchange",()=>{draw();scrollTo(0,0)});
+refresh();setInterval(refresh,REFRESH_SECONDS*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+
+/* ===== demo data (used only while SHEET_ID is blank) ===== */
+function demo(){
+  const H=["Andrew Steel","Lewis Davies","Phil Jackson","Tony Jacques","Philip Jennings","Geoff Kettle","Thegan Moodley","Mark Taylor","Phil Townsend","Ben Jennings"];
+  const L=["Robert Hill","James Neale","Daniel Andrews","David Burford","Alan Fancis","Ash Cooper","Adam Slipanczewski","Lee Wells","Ian Stretton","Peter Greensill"];
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const Players=[...H.map(n=>({Name:n,Team:"Highgate",Handicap:12})),...L.map(n=>({Name:n,Team:"Lodge",Handicap:12}))];
+  const Rounds=[["1","Aphrodite Hills","Stableford Better Ball","11:21",1],["2","Secret Valley","Better Ball Matchplay","11:00",1],["3","Minthis Hills","Combined Stableford Matchplay","11:12",1],["4","Elea","Singles Stableford Matchplay","11:00",2]]
+    .map(r=>({Round:r[0],Course:r[1],Format:r[2],FirstTee:r[3],PointsPerWin:r[4]}));
+  const Scores=[],tot={};
+  [1,2].forEach(r=>Players.forEach(p=>{const f=10+Math.floor(rnd()*10),b=10+Math.floor(rnd()*10);tot[r+p.Name]=f+b;Scores.push({Round:""+r,Player:p.Name,StablefordF9:f,StablefordB9:b})}));
+  const Pairings=[],Matches=[];
+  [1,2,3,4].forEach(r=>{for(let g=0;g<5;g++){const a=[H[2*g],H[2*g+1]],b=[L[2*g],L[2*g+1]];
+    [...a,...b].forEach(n=>Pairings.push({Round:""+r,Group:""+(g+1),TeeTime:"11:"+String(g*10).padStart(2,"0"),Player:n}));
+    if(r<4){let res="";if(r<3){const x=Math.max(tot[r+a[0]],tot[r+a[1]]),y=Math.max(tot[r+b[0]],tot[r+b[1]]);res=x>y?"H":y>x?"L":"Halved"}
+      Matches.push({Round:""+r,Highgate:a.join(" & "),Lodge:b.join(" & "),Result:res})}}
+    if(r===4)for(let i=0;i<10;i++)Matches.push({Round:"4",Highgate:H[i],Lodge:L[i],Result:""});});
+  const Auction=[{Round:"1",Player:H[2],Price:"60",Bidders:"Tony Jacques"},{Round:"1",Player:L[3],Price:"45",Bidders:"Ash Cooper / Lee Wells"},{Round:"1",Player:H[6],Price:"35",Bidders:"Mark Taylor"},{Round:"2",Player:L[1],Price:"50",Bidders:"Ian Stretton"},{Round:"2",Player:H[8],Price:"40",Bidders:"Geoff Kettle / Ben Jennings / Phil Townsend"}];
+  return {cfg:{Departure:"2027-04-12"},Players,Rounds,Scores,Pairings,Matches,Auction};
+}
+</script>
+</body>
+</html>
