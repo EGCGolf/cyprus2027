@@ -43,7 +43,7 @@ td.n{font:700 20px "Barlow Condensed",sans-serif}
 .w{font-weight:700}
 .grp{display:flex;justify-content:space-between;gap:10px}.grp b{font:700 22px "Barlow Condensed",sans-serif;color:var(--sea)}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav a{flex:1;text-align:center;padding:12px 2px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);text-decoration:none;border-top:3px solid transparent}
+nav a{flex:1;white-space:nowrap;text-align:center;padding:12px 2px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);text-decoration:none;border-top:3px solid transparent}
 nav a.on{color:var(--sea);border-top-color:var(--sea)}
 .empty,.note{color:var(--mute);font-size:14px;padding:8px 0}
 .demo{background:#fff4d6;border:1px solid #e8cf80;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
@@ -55,14 +55,15 @@ nav a.on{color:var(--sea);border-top-color:var(--sea)}
 <header><div><h1>CYPRUS 2027</h1><small>Highgate v Lodge</small></div><div id="cd"></div></header>
 <main id="app"><p class="empty">Loading…</p></main>
 <nav id="nav"></nav>
+<script src="config.js"></script>
 <script>
 /* ===== SETTINGS: paste your Google Sheet ID between the quotes (leave blank for demo data) ===== */
-const SHEET_ID = "1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0";
+const SHEET_ID = (window.CFG && CFG.SHEET_ID) || "1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0";
 const REFRESH_SECONDS = 60;
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = v => parseFloat(v) || 0;
-const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction"];
+const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive"];
 let D = {};
 
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -75,10 +76,10 @@ async function load(){
   if(!SHEET_ID){D=demo();return}
   const out={};
   await Promise.all(TABS.map(async t=>{
-    const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}`);
-    if(!res.ok)throw new Error("Could not read tab "+t);
-    out[t]=csv(await res.text());
+    try{const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}`);
+    if(!res.ok)throw 0;out[t]=csv(await res.text())}catch(e){out[t]=[]}
   }));
+  if(!out.Players.length)throw new Error("Players tab is empty or not shared");
   out.cfg=Object.fromEntries(out.Config.map(r=>[r.Key,r.Value]));
   D=out;
 }
@@ -188,12 +189,29 @@ function viewAuction(c){
   daily.map(d=>`<div class="card"><b>Round ${esc(d.round)}</b> · pot £${d.pot}<div class="cap">${d.done?"Winning player: "+esc(d.win.join(", ")):"Round not yet scored"}</div></div>`).join("");
 }
 
+function viewMore(){return `<h2>More</h2><div class="card"><a href="#fines"><b>Wall of Shame</b></a><div class="cap">Fines and running totals</div></div><div class="card"><a href="#comps"><b>Nearest the Pin and Bombers</b></a><div class="cap">Closest to the hole and longest fairway drives</div></div>`}
+function viewFines(){
+  const t={};D.Fines.forEach(f=>t[f.Player]=(t[f.Player]||0)+num(f.Amount));
+  const b=Object.entries(t).sort((a,b)=>b[1]-a[1]),tot=b.reduce((s,x)=>s+x[1],0);
+  return `<h2>Wall of Shame</h2><p class="note">Total fines: £${tot.toFixed(2)}</p><div class="card" style="padding:4px 8px"><table><tr><th>#</th><th></th><th>Player</th><th>Total</th></tr>${b.map((x,i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(x[0])}</td><td class="n dn">£${x[1].toFixed(2)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No fines yet. Give it time.</td></tr>'}</table></div>
+  <h2>Every offence</h2>${[...D.Fines].reverse().map(f=>`<div class="card grp"><div><b>${esc(f.Player)}</b><div class="cap">${esc(f.Reason)} · Round ${esc(f.Round)}</div></div><b class="dn">£${num(f.Amount).toFixed(2)}</b></div>`).join("")}`;
+}
+function viewComps(){
+  const rank=(rows,asc)=>{const w={};rows.forEach(r=>w[r.Player]=(w[r.Player]||0)+1);return Object.entries(w).sort((a,b)=>b[1]-a[1])};
+  const ld=D.LongDrive.filter(r=>/^y/i.test(r.Fairway)),best=[...ld].sort((a,b)=>num(b.Distance)-num(a.Distance))[0];
+  const list=(rows,unit)=>rows.map(r=>`<div class="card grp"><div><b>${esc(r.Player)}</b><div class="cap">Round ${esc(r.Round)} · Hole ${esc(r.Hole)}</div></div><b class="num" style="font-size:22px">${esc(r.Distance)}${unit}</b></div>`).join("")||'<p class="empty">Nothing recorded yet.</p>';
+  const tbl=r=>`<div class="card" style="padding:4px 8px"><table>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td>${esc(x[0])}</td><td class="n">${x[1]}</td></tr>`).join("")||'<tr><td class="empty">No wins yet.</td></tr>'}</table></div>`;
+  return `<h2>Nearest the Pin</h2>${tbl(rank(D.NearestPin))}${list(D.NearestPin,"")}
+  <h2>Bombers (longest drive, fairway only)</h2>${best?`<p class="note">Drive of the week: ${esc(best.Player)}, ${esc(best.Distance)}</p>`:""}${tbl(rank(ld))}${list(ld,"")}
+  <p class="note">Distances show exactly as entered by the admin. Drives that missed the fairway do not count.</p>`;
+}
 /* ===== shell ===== */
-const VIEWS={home:["Home",viewHome],board:["Scores",viewBoard],cup:["Cup",viewCup],pairs:["Tees",viewPairings],auction:["Auction",viewAuction]};
+const VIEWS={home:["Home",viewHome],board:["Scores",viewBoard],cup:["Cup",viewCup],pairs:["Tees",viewPairings],auction:["Auction",viewAuction],more:["More",viewMore],fines:["Wall of Shame",viewFines],comps:["Comps",viewComps]};
+const NAV=["home","board","cup","pairs","auction","more"];
 function draw(){
   c0=calc();const k=(location.hash||"#home").slice(1);const v=VIEWS[k]||VIEWS.home;
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
-  document.getElementById("nav").innerHTML=Object.entries(VIEWS).map(([id,x])=>`<a href="#${id}" class="${(VIEWS[k]?k:"home")===id?"on":""}">${x[0]}</a>`).join("");
+  document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(["fines","comps"].includes(k)&&id==="more"))?"on":""}">${VIEWS[id][0]}</a>`).join("");
   const dep=new Date(D.cfg.Departure),d=Math.ceil((dep-new Date())/864e5);
   document.getElementById("cd").innerHTML=d>0?`<b>${d}</b><small>days to go</small>`:`<b>LIVE</b><small>on tour</small>`;
 }
@@ -218,7 +236,7 @@ function demo(){
       Matches.push({Round:""+r,Highgate:a.join(" & "),Lodge:b.join(" & "),Result:res})}}
     if(r===4)for(let i=0;i<10;i++)Matches.push({Round:"4",Highgate:H[i],Lodge:L[i],Result:""});});
   const Auction=[{Round:"1",Player:H[2],Price:"60",Bidders:"Tony Jacques"},{Round:"1",Player:L[3],Price:"45",Bidders:"Ash Cooper / Lee Wells"},{Round:"1",Player:H[6],Price:"35",Bidders:"Mark Taylor"},{Round:"2",Player:L[1],Price:"50",Bidders:"Ian Stretton"},{Round:"2",Player:H[8],Price:"40",Bidders:"Geoff Kettle / Ben Jennings / Phil Townsend"}];
-  return {cfg:{Departure:"2027-04-12"},Players,Rounds,Scores,Pairings,Matches,Auction};
+  return {cfg:{Departure:"2027-04-12"},Players,Rounds,Scores,Pairings,Matches,Auction,Fines:[{Date:"",Round:"1",Player:H[3],Reason:"Not on time",Amount:"5"}],NearestPin:[{Round:"1",Hole:"7",Player:L[4],Distance:"2.4m"}],LongDrive:[{Round:"1",Hole:"12",Player:H[6],Distance:"287 yds",Fairway:"Y"}]};
 }
 </script>
 </body>

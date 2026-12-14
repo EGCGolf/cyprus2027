@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Cyprus 2027 Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<style>
+:root{--navy:#16213e;--sea:#0a6fa3;--pea:#8fbf2f;--line:#d9e1e6;--mute:#5d6b78}
+*{box-sizing:border-box;margin:0}body{font:16px/1.4 system-ui,sans-serif;background:#edf2f4;color:#12202b;padding-bottom:40px}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;font-weight:700;font-size:20px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-height:44px}
+.tabs button{white-space:nowrap}.on{background:var(--navy)!important;color:#fff;border-color:var(--navy)!important}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.row>*{flex:1;min-width:110px}
+.save{width:100%;background:var(--sea);color:#fff;border:0;font-weight:700;margin-top:6px}
+.res button{flex:1}.res .H.on{background:var(--pea)!important;color:#1c2a05;border-color:var(--pea)!important}
+h2{font-size:18px;margin:12px 0 6px}small,.cap{color:var(--mute);font-size:13px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px;border-radius:10px;background:#12202b;color:#fff;display:none;text-align:center}
+#toast.bad{background:#b3261e}
+</style></head><body>
+<header>Cyprus 2027 · Admin</header>
+<main>
+<div class="card"><small>Admin key</small><div class="row"><input id="key" type="password" placeholder="Admin key" autocomplete="off"></div></div>
+<div class="tabs" id="rounds"></div>
+<div class="tabs" id="tabs"></div>
+<div id="pane"></div>
+</main><div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script>
+const SHEET_ID=CFG.SHEET_ID||"1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0",URL_=CFG.ADMIN_URL;
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TABS=["Players","Rounds","Scores","Pairings","Matches","Auction"];
+let D={},round="1",tab="Pairings",lots={},matchState=null;
+function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
+ row.push(c);r.push(row);const h=r.shift().map(s=>s.trim());return r.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])))}
+async function load(){await Promise.all(TABS.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}&_=${Date.now()}`);D[t]=csv(await r.text())}catch(e){D[t]=[]}}))}
+function toast(m,bad){const t=$("toast");t.textContent=m;t.className=bad?"bad":"";t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
+async function api(tab,action,rows){
+  if(!URL_)return toast("ADMIN_URL is not set in config.js",1),false;
+  if(!$("key").value)return toast("Enter the admin key",1),false;
+  localStorage.setItem("k",$("key").value);
+  try{const r=await fetch(URL_,{method:"POST",body:JSON.stringify({key:$("key").value,tab,action,round,rows})});const j=await r.json();
+    if(!j.ok){toast(j.error,1);return false}return true}catch(e){toast("Could not reach the Sheet. Check ADMIN_URL and your connection.",1);return false}
+}
+const players=()=>D.Players||[],team=t=>players().filter(p=>p.Team===t);
+const opts=(list,v)=>`<option value="">–</option>`+list.map(p=>`<option${p.Name===v?" selected":""}>${esc(p.Name)}</option>`).join("");
+const isSingles=r=>{const R=(D.Rounds||[]).find(x=>x.Round==r);return r=="4"||/singles/i.test(R?.Format||"")};
+function show(){
+  $("rounds").innerHTML=["1","2","3","4"].map(r=>`<button class="${r==round?"on":""}" onclick="round='${r}';lots={};matchState=null;show()">Round ${r}</button>`).join("");
+  $("tabs").innerHTML=["Pairings","Auction","Results","Scores","Quick add"].map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${t}</button>`).join("");
+  $("pane").innerHTML=({Pairings:pairs,Auction:auction,Results:results,Scores:scores,"Quick add":quick})[tab]();
+}
+/* ---- Pairings ---- */
+function pairs(){
+  const s=isSingles(round),n=s?10:5,per=s?1:2,old=(D.Matches||[]).filter(m=>m.Round==round);
+  const tee=nm=>(D.Pairings||[]).find(p=>p.Round==round&&p.Player===nm)?.TeeTime||"";
+  let h=`<small>${s?"Singles: each match is 1 v 1 and two matches share a group of four.":"Pairs: each match is 2 v 2 and forms one group."} Tee time for a group comes from its first match.</small>`;
+  for(let i=0;i<n;i++){const m=old[i]||{},hs=(m.Highgate||"").split(" & "),ls=(m.Lodge||"").split(" & ");
+    h+=`<div class="card"><b>Match ${i+1}</b> <small>Group ${s?Math.floor(i/2)+1:i+1}</small>
+    <div class="row"><input id="t${i}" placeholder="Tee time e.g. 11:30" value="${esc(tee(hs[0]))}">
+    ${[...Array(per)].map((_,j)=>`<select id="h${i}_${j}">${opts(team("Highgate"),hs[j])}</select>`).join("")}
+    ${[...Array(per)].map((_,j)=>`<select id="l${i}_${j}">${opts(team("Lodge"),ls[j])}</select>`).join("")}</div></div>`}
+  return h+`<button class="save" onclick="savePairs(${n},${per})">Save round ${round} pairings</button>`;
+}
+async function savePairs(n,per){
+  const P=[],M=[],seen=new Set(),old=D.Matches||[];
+  for(let i=0;i<n;i++){const g=per==1?Math.floor(i/2)+1:i+1,t=$("t"+(per==1?i-i%2:i)).value.trim();
+    const hs=[...Array(per)].map((_,j)=>$(`h${i}_${j}`).value),ls=[...Array(per)].map((_,j)=>$(`l${i}_${j}`).value);
+    for(const nm of [...hs,...ls]){if(!nm)return toast(`Match ${i+1} is missing a player`,1);if(seen.has(nm))return toast(`${nm} is picked twice`,1);seen.add(nm);P.push({Round:round,Group:""+g,TeeTime:t,Player:nm})}
+    const H=hs.join(" & "),L=ls.join(" & "),prev=old.find(m=>m.Round==round&&m.Highgate===H&&m.Lodge===L);
+    M.push({Round:round,Highgate:H,Lodge:L,Result:prev?.Result||""})}
+  if(await api("Pairings","replaceRound",P)&&await api("Matches","replaceRound",M)){await load();toast("Pairings saved");show()}
+}
+/* ---- Auction ---- */
+function auction(){
+  if(!lots[round])lots[round]=(D.Auction||[]).filter(a=>a.Round==round).map(a=>({p:a.Player,price:a.Price,b:a.Bidders.split(/[\/,&]/).map(s=>s.trim()).filter(Boolean)}));
+  const L=lots[round],pot=L.reduce((s,l)=>s+(parseFloat(l.price)||0),0);
+  return `<small>Pot for round ${round}: <b>£${pot.toFixed(2)}</b>. It all goes to the owner of the day's top stableford scorer. Leave extra bidder boxes blank for a single bidder.</small>`+
+  L.map((l,i)=>`<div class="card"><div class="row"><select onchange="lots[round][${i}].p=this.value">${opts(players(),l.p)}</select><input type="number" inputmode="decimal" placeholder="Price £" value="${esc(l.price)}" onchange="lots[round][${i}].price=this.value;show()"></div>
+  <div class="row">${[0,1,2].map(j=>`<select onchange="lots[round][${i}].b[${j}]=this.value">${opts(players(),l.b[j])}</select>`).join("")}</div>
+  <div class="row"><small>${l.b.filter(Boolean).length>1?"Each bidder pays £"+((parseFloat(l.price)||0)/l.b.filter(Boolean).length).toFixed(2):""}</small><button onclick="lots[round].splice(${i},1);show()">Remove</button></div></div>`).join("")+
+  `<div class="row"><button onclick="lots[round].push({p:'',price:'',b:[]});show()">+ Add player</button></div><button class="save" onclick="saveAuction()">Save round ${round} auction</button>`;
+}
+async function saveAuction(){
+  const rows=[];for(const l of lots[round]){const b=l.b.filter(Boolean);if(!l.p&&!b.length&&!l.price)continue;
+    if(!l.p||!b.length||!(parseFloat(l.price)>0))return toast("Each lot needs a player, a price and a bidder",1);rows.push({Round:round,Player:l.p,Price:l.price,Bidders:b.join(" / ")})}
+  if(await api("Auction","replaceRound",rows)){await load();lots={};toast("Auction saved");show()}
+}
+/* ---- Results ---- */
+function results(){
+  if(!matchState||matchState.r!==round)matchState={r:round,rows:(D.Matches||[]).filter(m=>m.Round==round).map(m=>({...m}))};
+  if(!matchState.rows.length)return `<p class="cap">Set the pairings for round ${round} first.</p>`;
+  return matchState.rows.map((m,i)=>`<div class="card"><div>${esc(m.Highgate)} <small>v</small> ${esc(m.Lodge)}</div><div class="row res">
+  ${[["H","Highgate"],["Halved","Halved"],["L","Lodge"],["","To play"]].map(([v,l])=>`<button class="${v}${m.Result===v?" on":""}" onclick="matchState.rows[${i}].Result='${v}';show()">${l}</button>`).join("")}</div></div>`).join("")+`<button class="save" onclick="saveResults()">Save results</button>`;
+}
+async function saveResults(){if(await api("Matches","replaceRound",matchState.rows.map(m=>({Round:round,Highgate:m.Highgate,Lodge:m.Lodge,Result:m.Result})))){await load();matchState=null;toast("Results saved");show()}}
+/* ---- Scores ---- */
+function scores(){
+  const sc=(D.Scores||[]).filter(s=>s.Round==round);
+  return `<small>Stableford points for each nine, from the cards.</small>`+players().map((p,i)=>{const s=sc.find(x=>x.Player===p.Name)||{};
+  return `<div class="card"><div class="row"><b style="flex:2">${esc(p.Name)}</b><input id="f${i}" type="number" inputmode="numeric" placeholder="Front 9" value="${esc(s.StablefordF9)}"><input id="b${i}" type="number" inputmode="numeric" placeholder="Back 9" value="${esc(s.StablefordB9)}"></div></div>`}).join("")+`<button class="save" onclick="saveScores()">Save round ${round} scores</button>`;
+}
+async function saveScores(){
+  const rows=[];players().forEach((p,i)=>{const f=$("f"+i).value,b=$("b"+i).value;if(f!==""||b!=="")rows.push({Round:round,Player:p.Name,StablefordF9:f||0,StablefordB9:b||0})});
+  if(await api("Scores","replaceRound",rows)){await load();toast("Scores saved");show()}
+}
+/* ---- Quick add ---- */
+function quick(){
+  const pl=`<select id="qp">${opts(players())}</select>`;
+  return `<h2>Fine</h2><div class="card"><div class="row">${pl}<input id="fr" placeholder="Reason, e.g. Too drunk"><input id="fa" type="number" inputmode="decimal" placeholder="£"></div><button class="save" onclick="addFine()">Add fine</button></div>
+  <h2>Nearest the Pin</h2><div class="card"><div class="row"><input id="nh" placeholder="Hole"><select id="np">${opts(players())}</select><input id="nd" placeholder="Distance e.g. 2.4m"></div><button class="save" onclick="addNtp()">Add winner</button></div>
+  <h2>Longest Drive</h2><div class="card"><div class="row"><input id="lh" placeholder="Hole"><select id="lp">${opts(players())}</select><input id="ld" placeholder="Distance e.g. 287 yds"><select id="lf"><option value="Y">In fairway</option><option value="N">Missed fairway</option></select></div><button class="save" onclick="addLd()">Add winner</button></div>
+  <small>To correct or delete an entry, edit its row in the Sheet.</small>`;
+}
+async function add(tab,row,clear){if(await api(tab,"append",[row])){toast("Added");clear.forEach(i=>$(i).value="")}}
+function addFine(){const p=$("qp").value,r=$("fr").value,a=$("fa").value;if(!p||!r||!a)return toast("Player, reason and amount are needed",1);add("Fines",{Date:new Date().toISOString().slice(0,10),Round:round,Player:p,Reason:r,Amount:a},["fr","fa"])}
+function addNtp(){const p=$("np").value,h=$("nh").value,d=$("nd").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("NearestPin",{Round:round,Hole:h,Player:p,Distance:d},["nh","nd"])}
+function addLd(){const p=$("lp").value,h=$("lh").value,d=$("ld").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("LongDrive",{Round:round,Hole:h,Player:p,Distance:d,Fairway:$("lf").value},["lh","ld"])}
+$("key").value=localStorage.getItem("k")||"";
+if(!SHEET_ID)$("pane").innerHTML="<p class='cap'>SHEET_ID is not set in config.js.</p>";else load().then(show).catch(()=>$("pane").innerHTML="<p class='cap'>Could not load the Sheet.</p>");
+</script></body></html>
