@@ -25,21 +25,22 @@ h2{font-size:18px;margin:12px 0 6px}small,.cap{color:var(--mute);font-size:13px}
 <div id="pane"></div>
 </main><div id="toast" role="status"></div>
 <script src="config.js"></script>
+<script src="logic.js"></script>
 <script>
-const SHEET_ID=CFG.SHEET_ID||"1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0",URL_=CFG.ADMIN_URL;
+const SHEET_ID=CFG.SHEET_ID||"1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0",URL_=CFG.ADMIN_URL||"https://script.google.com/macros/s/AKfycbw8zJ7t6tyGsCMNut9x0ghJMC85Ex7kxA4hzmUu4gIw1EmIxExYcgyf9yhddRUcmZrJ/exec";
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const TABS=["Players","Rounds","Scores","Pairings","Matches","Auction"];
+const TABS=["Players","Rounds","Scores","Pairings","Matches","Auction","Countback","PairScores"];
 let D={},round="1",tab="Pairings",lots={},matchState=null;
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
  row.push(c);r.push(row);const h=r.shift().map(s=>s.trim());return r.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])))}
 async function load(){await Promise.all(TABS.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}&_=${Date.now()}`);D[t]=csv(await r.text())}catch(e){D[t]=[]}}))}
 function toast(m,bad){const t=$("toast");t.textContent=m;t.className=bad?"bad":"";t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
-async function api(tab,action,rows){
+async function api(tab,action,rows,rd){
   if(!URL_)return toast("ADMIN_URL is not set in config.js",1),false;
   if(!$("key").value)return toast("Enter the admin key",1),false;
   localStorage.setItem("k",$("key").value);
-  try{const r=await fetch(URL_,{method:"POST",body:JSON.stringify({key:$("key").value,tab,action,round,rows})});const j=await r.json();
+  try{const r=await fetch(URL_,{method:"POST",body:JSON.stringify({key:$("key").value,tab,action,round:rd||round,rows})});const j=await r.json();
     if(!j.ok){toast(j.error,1);return false}return true}catch(e){toast("Could not reach the Sheet. Check ADMIN_URL and your connection.",1);return false}
 }
 const players=()=>D.Players||[],team=t=>players().filter(p=>p.Team===t);
@@ -47,8 +48,8 @@ const opts=(list,v)=>`<option value="">–</option>`+list.map(p=>`<option${p.Nam
 const isSingles=r=>{const R=(D.Rounds||[]).find(x=>x.Round==r);return r=="4"||/singles/i.test(R?.Format||"")};
 function show(){
   $("rounds").innerHTML=["1","2","3","4"].map(r=>`<button class="${r==round?"on":""}" onclick="round='${r}';lots={};matchState=null;show()">Round ${r}</button>`).join("");
-  $("tabs").innerHTML=["Pairings","Auction","Results","Scores","Quick add"].map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${t}</button>`).join("");
-  $("pane").innerHTML=({Pairings:pairs,Auction:auction,Results:results,Scores:scores,"Quick add":quick})[tab]();
+  $("tabs").innerHTML=["Pairings","Auction","Results","Scores","Pair scores","Countback","Quick add"].map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${t}</button>`).join("");
+  $("pane").innerHTML=({Pairings:pairs,Auction:auction,Results:results,Scores:scores,"Pair scores":pairscores,Countback:countback,"Quick add":quick})[tab]();
 }
 /* ---- Pairings ---- */
 function pairs(){
@@ -103,6 +104,44 @@ function scores(){
 async function saveScores(){
   const rows=[];players().forEach((p,i)=>{const f=$("f"+i).value,b=$("b"+i).value;if(f!==""||b!=="")rows.push({Round:round,Player:p.Name,StablefordF9:f||0,StablefordB9:b||0})});
   if(await api("Scores","replaceRound",rows)){await load();toast("Scores saved");show()}
+}
+/* ---- Pair scores ---- */
+let ps={},pl=[];
+function setPS(i,k,v){ps[round][pl[i]][k]=v;show()}
+function pairscores(){
+  if(L.isSing(round))return '<p class="cap">Pair scores are for rounds 1 to 3. Round 4 is singles.</p>';
+  pl=L.pairList(round);if(!pl.length)return '<p class="cap">Set the pairings for this round first.</p>';
+  if(!ps[round])ps[round]=Object.fromEntries(pl.map(p=>{const r=(D.PairScores||[]).find(x=>x.Round==round&&x.Pair===p)||{};return[p,{s:r.Score??"",o:r.Order??""}]}));
+  const st=ps[round],sc=p=>st[p].s===""?null:Number(st[p].s),rk=pl.filter(p=>sc(p)!==null).sort((a,b)=>sc(b)-sc(a)||(Number(st[a].o)||999)-(Number(st[b].o)||999));
+  return `<small>Enter each pair's score for the day. The best pair wins £20 each and the second pair £10 each. If pairs are level near the top, a countback order box appears (1 = wins).</small>`+pl.map((p,i)=>{
+    const pos=rk.indexOf(p),first=rk.findIndex(q=>sc(q)===sc(p)),same=rk.filter(q=>sc(q)===sc(p)).length>1,tied=pos>=0&&same&&first<=2;
+    return `<div class="card"><b>${esc(p)}</b> <small>${pos>=0?"Position "+(pos+1):""}</small><div class="row"><input type="number" inputmode="numeric" placeholder="Pair score" value="${esc(st[p].s)}" onchange="setPS(${i},'s',this.value)">${tied?`<input type="number" placeholder="Countback order" value="${esc(st[p].o)}" onchange="setPS(${i},'o',this.value)">`:""}</div></div>`}).join("")+`<button class="save" onclick="savePS()">Save pair scores</button>`;
+}
+async function savePS(){const st=ps[round],rows=pl.filter(p=>st[p].s!=="").map(p=>({Round:round,Pair:p,Score:st[p].s,Order:st[p].o}));if(await api("PairScores","replaceRound",rows)){await load();ps={};toast("Pair scores saved");show()}}
+/* ---- Countback ---- */
+let cbv="1";
+function countback(){
+  let h=`<div class="tabs">${["1","2","3","4","Overall"].map(v=>`<button class="${v===cbv?"on":""}" onclick="cbv='${v}';show()">${v==="Overall"?"Overall":"Round "+v}</button>`).join("")}</div>`;
+  const cv=(nm,k)=>esc(L.cbRow(cbv,nm)[k]??""),inp=(nm,k,ph)=>`<input data-p="${esc(nm)}" data-k="${k}" type="number" inputmode="numeric" placeholder="${ph}" value="${cv(nm,k)}">`;
+  let body="",groups=[];
+  if(cbv==="Overall"){
+    const o=L.overall();if(!o.length)return h+'<p class="cap">No scores yet.</p>';
+    o.forEach(x=>{const g=groups.find(g=>g[0].total===x.total&&g[0].lt===x.lt&&g[0].lb===x.lb&&g[0].lf===x.lf);g?g.push(x):groups.push([x])});
+    groups.filter(g=>g.length>1&&g.some(x=>x.pos<=10||x.pos>=o.length-1)).forEach(g=>{body+=`<div class="card"><b>Level on ${g[0].total} pts</b> <small>round 4 total, back 9 and front 9 are also level. Places ${g[0].pos}+</small>${g.map(x=>`<div class="row"><b style="flex:2">${esc(x.name)}</b>${inp(x.name,"Order","Final order")}</div>`).join("")}</div>`});
+  }else{
+    const rows=L.dayRank(cbv);if(!rows.length)return h+'<p class="cap">No scores for this round yet.</p>';
+    rows.forEach(x=>{const g=groups.find(g=>g[0].t===x.t&&g[0].b===x.b);g?g.push(x):groups.push([x])});
+    groups.filter(g=>g.length>1&&g.some(x=>x.pos<=5)).forEach(g=>{body+=`<div class="card"><b>Level on ${g[0].t} pts, back 9 ${g[0].b}</b> <small>Places ${g[0].pos}+. Enter points for the last 6 holes, then the last 3, then a final order only if still level.</small>${g.map(x=>`<div class="row"><b style="flex:2">${esc(x.name)}</b>${inp(x.name,"Last6","Last 6")}${inp(x.name,"Last3","Last 3")}${inp(x.name,"Order","Final order")}</div>`).join("")}</div>`});
+    [["f","fo","f9w","Front 9"],["b","bo","b9w","Back 9"]].forEach(([k,ok,id,lab])=>{const w=L.best(cbv,k,ok);if(w.tie)body+=`<div class="card"><b>${lab} prize tie on ${w.val}</b><div class="row"><select id="${id}"><option value="">Pick the countback winner</option>${w.names.map(nm=>`<option${w.open?"":(nm===w.name?" selected":"")}>${esc(nm)}</option>`).join("")}</select></div></div>`});
+  }
+  return h+(body||'<p class="cap">No ties need a countback right now.</p>')+`<button class="save" onclick="saveCB()">Save countback</button>`;
+}
+async function saveCB(){
+  const r=cbv,by=Object.fromEntries((D.Countback||[]).filter(x=>String(x.Round)===r).map(x=>[x.Player,{...x}])),get=nm=>(by[nm]??={Round:r,Player:nm});
+  document.querySelectorAll("[data-p]").forEach(i=>{get(i.dataset.p)[i.dataset.k]=i.value});
+  [["f9w","F9Order"],["b9w","B9Order"]].forEach(([id,k])=>{const el=$(id);if(el)[...el.options].map(o=>o.value).filter(Boolean).forEach(nm=>get(nm)[k]=nm===el.value?"1":"")});
+  const rows=Object.values(by).filter(x=>["Last6","Last3","Order","F9Order","B9Order"].some(k=>x[k]!==undefined&&x[k]!==""));
+  if(await api("Countback","replaceRound",rows,r)){await load();toast("Countback saved");show()}
 }
 /* ---- Quick add ---- */
 function quick(){

@@ -81,6 +81,7 @@ a.card{display:block;color:inherit;text-decoration:none}
 <main id="app"><p class="empty">Loading…</p></main><div id="lb" onclick="this.style.display='none'"><img alt=""></div>
 <nav id="nav"></nav>
 <script src="config.js"></script>
+<script src="logic.js"></script>
 <script>
 /* ===== SETTINGS: paste your Google Sheet ID between the quotes (leave blank for demo data) ===== */
 const SHEET_ID = (window.CFG && CFG.SHEET_ID) || "1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0";
@@ -88,7 +89,7 @@ const REFRESH_SECONDS = 60;
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = v => parseFloat(v) || 0;
-const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive","Announcements","Flights","Hotel","Transport","Courses","Photos","Highlights","Awards"];
+const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive","Announcements","Flights","Hotel","Transport","Courses","Photos","Highlights","Awards","Countback","PairScores"];
 let D = {};
 
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -118,18 +119,17 @@ function calc(){
   const rounds=R.map(r=>r.Round), scored=rounds.filter(r=>D.Scores.some(s=>s.Round==r));
   const latest=scored.length?Math.max(...scored.map(Number)):0;
   const totalThru=(n,r)=>rounds.filter(x=>+x<=r).reduce((a,x)=>a+(sc[n]?.[x]?.t||0),0);
-  const rankThru=r=>{const l=P.map(p=>[p.Name,totalThru(p.Name,r)]).sort((a,b)=>b[1]-a[1]);
-    const m={};l.forEach((e,i)=>m[e[0]]=i>0&&e[1]===l[i-1][1]?m[l[i-1][0]]:i+1);return m};
+  const rankThru=r=>{const o=L.overall(r),m={};o.forEach(x=>m[x.name]=x.pos);P.forEach(p=>{if(m[p.Name]===undefined)m[p.Name]=o.length+1});return m};
   const cur=rankThru(latest), prev=latest>1?rankThru(latest-1):null;
   const rows=P.map(p=>({name:p.Name,team:p.Team,hcp:p.Handicap,pos:cur[p.Name],
     move:prev?prev[p.Name]-cur[p.Name]:0,today:sc[p.Name]?.[latest]?.t??null,
     total:totalThru(p.Name,latest),rd:rounds.map(r=>sc[p.Name]?.[r]?.t??null)}));
   // team points
   const ppw=Object.fromEntries(R.map(r=>[r.Round,num(r.PointsPerWin)||1]));
-  let H=0,L=0,avail=0;
+  let H=0,Lo=0,avail=0;
   D.Matches.forEach(m=>{const w=ppw[m.Round];avail+=w;
-    if(m.Result==="H")H+=w;else if(m.Result==="L")L+=w;else if(/^(halved|d)/i.test(m.Result)){H+=w/2;L+=w/2}});
-  return {rows,rounds,latest,sc,H,L,avail,ppw,byName};
+    if(m.Result==="H")H+=w;else if(m.Result==="L")Lo+=w;else if(/^(halved|d)/i.test(m.Result)){H+=w/2;Lo+=w/2}});
+  return {rows,rounds,latest,sc,H,L:Lo,avail,ppw,byName};
 }
 
 /* ===== views ===== */
@@ -155,7 +155,7 @@ let c0;
 
 const fd=(x,l)=>{const d=new Date(x+"T12:00");return isNaN(d)?x:d.toLocaleDateString("en-GB",l?{weekday:"long",day:"numeric",month:"long"}:{weekday:"short",day:"numeric",month:"short"})};
 const pic=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/.exec(u||"");return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`:u};
-const ICON={board:"🏆",cup:"🏅",pairs:"⛳",me:"👤",stats:"📊",format:"📋",courses:"🗺️",pin:"🎯",bombers:"💣",auction:"💷",fines:"🚨",awards:"🥇",flights:"✈️",hotel:"🏨",transport:"🚌",media:"📷",highlights:"📰"};
+const ICON={board:"🏆",cup:"🏅",pairs:"⛳",me:"👤",stats:"📊",format:"📋",courses:"🗺️",pin:"🎯",bombers:"💣",auction:"💷",prizes:"💰",fines:"🚨",awards:"🥇",flights:"✈️",hotel:"🏨",transport:"🚌",media:"📷",highlights:"📰"};
 const stat=(v,l)=>`<div class="st"><b class="num">${v}</b><span>${l}</span></div>`;
 let wxHtml="",wxAt=0;
 async function weather(){
@@ -194,15 +194,10 @@ function viewBoard(c){
   <div class="tabs">${btn("lbTeam","","Everyone",lbTeam)}${btn("lbTeam","Highgate","Highgate",lbTeam)}${btn("lbTeam","Lodge","Lodge",lbTeam)}</div>
   <div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Pos</th><th></th><th>Player</th>${c.rounds.map(r=>`<th>R${r}</th>`).join("")}<th>Total</th></tr>
   ${rows.map(r=>`<tr><td class="n">${r.pos}</td><td>${mv(r.move)}</td><td>${teamDot(r.team)}${esc(r.name)}</td>${r.rd.map(v=>`<td>${v??"–"}</td>`).join("")}<td class="n">${r.total}</td></tr>`).join("")}</table></div>
-  <p class="note">Stableford points. Arrows show movement since the previous round. Front 9 and back 9 winners are below.</p>${prizes(c)}`;
+  <p class="note">Stableford points. Arrows show movement since the previous round. Ties are split on countback: back 9, then last 6 holes, then last 3. Overall ties use round 4 total, back 9, then front 9. Daily winners are below.</p>${prizes(c)}`;
 }
-function prizes(c){
-  return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)).map(r=>{
-    const s=D.Scores.filter(x=>x.Round==r),best=k=>{const m=Math.max(...s.map(x=>num(x[k])));return s.filter(x=>num(x[k])===m).map(x=>x.Player).join(", ")+` (${m})`};
-    const tot=x=>num(x.StablefordF9)+num(x.StablefordB9),mt=Math.max(...s.map(tot));
-    return `<div class="card"><b>Round ${r}</b><div class="cap">Winner: ${s.filter(x=>tot(x)===mt).map(x=>esc(x.Player)).join(", ")} (${mt})<br>Front 9: ${esc(best("StablefordF9"))}<br>Back 9: ${esc(best("StablefordB9"))}</div></div>`}).join("");
-}
-
+function prizes(c){return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)).map(r=>{const d=L.dayRank(r),f=L.best(r,"f","fo"),b=L.best(r,"b","bo"),w=d[0],nt=x=>x.open?" · tie, countback pending":x.tie?" · won on countback":"";
+ return `<div class="card"><b>Round ${r}</b><div class="cap">Winner: ${esc(w.name)} (${w.t})<br>Front 9: ${esc(f.name)} (${f.val})${nt(f)}<br>Back 9: ${esc(b.name)} (${b.val})${nt(b)}</div></div>`}).join("")}
 function viewCup(c){
   return `<h2>Ryder Cup</h2>${scoreboard(c)}`+D.Rounds.map(r=>{
     const ms=D.Matches.filter(m=>m.Round==r.Round);
@@ -265,7 +260,7 @@ function viewMe(c){
   const p=c.byName[meName],h=`<h2>My dashboard</h2>${pickerH()}`;if(!p)return h+'<p class="empty">Pick your name to see your flights and stats.</p>';
   const r=c.rows.find(x=>x.name===meName),fines=D.Fines.filter(f=>f.Player===meName).reduce((s,f)=>s+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===meName).length,ld=D.LongDrive.filter(x=>x.Player===meName&&/^y/i.test(x.Fairway)).length;
   return h+`<div class="card prof">${p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:`<div class="av">${esc(p.Name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div>`}<div><b style="font-size:20px">${esc(p.Name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${p.Room?" · Room "+esc(p.Room):""}</div></div></div>
-  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking")}${stat(r.total,"Points")}${stat("£"+fines,"Fines")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat(r.today??"–","Latest round")}</div>
+  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking")}${stat(r.total,"Points")}${stat("£"+fines,"Fines")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+(L.prizes().tot[meName]||0),"Winnings")}</div>
   <h2>Rounds</h2><div class="card">${c.rounds.map((x,i)=>`<div class="grp"><span>Round ${x}</span><b>${r.rd[i]??"–"}</b></div>`).join("")}</div><h2>My flights</h2>${myFlights()}`;
 }
 function viewStats(c){
@@ -274,12 +269,21 @@ function viewStats(c){
   return `<h2>Team averages</h2><div class="card">${["Highgate","Lodge"].map(t=>`<b>${t}</b> <span class="cap">${ta(t).toFixed(1)} pts per round</span><div class="bar2"><i style="width:${ta(t)/mx*100}%;background:${t==="Highgate"?"var(--pea)":"var(--navy)"}"></i></div>`).join("")}</div>
   <h2>Player stats</h2><div class="card" style="padding:4px 8px"><table><tr><th></th><th></th><th>Player</th><th>Avg</th><th>Best</th><th>Worst</th></tr>${rows.map(r=>`<tr><td></td><td></td><td>${teamDot(r.team)}${esc(r.name)}</td><td class="n">${r.avg.toFixed(1)}</td><td>${r.best}</td><td>${r.worst}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">Stats appear after round 1.</td></tr>'}</table></div>`;
 }
+const RULE={1:"Stableford Better Ball · each winning team 1 pt, draw 0.5 pt",2:"Better Ball Matchplay · each winning team 1 pt, draw 0.5 pt",3:"Combined Stableford Matchplay · each winning team 1 pt, draw 0.5 pt",4:"Singles Stableford Matchplay · each winning player 2 pts, draw 1 pt"};
 function viewFormat(){
-  return `<h2>Format & prizes</h2><div class="card"><b>Team competition</b><p>Highgate v Lodge. Rounds 1 to 3 have 5 points each, played in pairs. Round 4 is 10 v 10 singles stableford matchplay worth 2 points a win, 20 in all. 35 points in total and 18 wins the cup.</p><p class="cap">Each winning team member gets £20, paid by the losing captain.</p></div>
-  ${D.Rounds.map(r=>`<div class="card"><b>Round ${esc(r.Round)} · ${esc(r.Course)}</b>${r.Date?` <span class="cap">${fd(r.Date)}</span>`:""}<div class="cap">${esc(r.Format)} · first tee ${esc(r.FirstTee)}</div></div>`).join("")}
-  <div class="card"><b>Daily singles prizes</b><div class="cap">Front 9 £5 · Back 9 £5 · 1st £25 · 2nd £20 · 3rd £15 · 4th £10 · 5th £5. Rounds 1 to 3 pairs: winners £20 each, runners up £10 each.</div></div>
+  return `<h2>Format & prizes</h2><div class="card"><b>The cup</b><p>Highgate v Lodge. Each day all players complete a card for their stableford points. Pairs matches (rounds 1 to 3) are won, lost or drawn on each pairing's score. Round 4 is 10 v 10 singles stableford matchplay. 35 points in total, 18 wins the cup.</p><p class="cap">Each winning team member gets £20, paid by the losing captain.</p></div>
+  ${D.Rounds.map(r=>{const s=L.isSing(r.Round);return `<div class="card"><b>Round ${esc(r.Round)} · ${esc(r.Course)}</b>${r.Date?` <span class="cap">${fd(r.Date)}</span>`:""}<div class="cap">First tee ${esc(r.FirstTee)}</div><p>${RULE[r.Round]||esc(r.Format)}</p>${s?"":`<div class="cap">Pairs: winning pair £20 each · runners up pair £10 each</div>`}<div class="cap">Singles stableford: front 9 £5 · back 9 £5 · 1st £25 · 2nd £20 · 3rd £15 · 4th £10 · 5th £5</div></div>`}).join("")}
   <div class="card"><b>Overall singles (4 days combined)</b><div class="cap">1st £50 · 2nd £45 · 3rd £40 · 4th £35 · 5th £30 · 6th £25 · 7th £20 · 8th £15 · 9th £10 · 10th £5 · last place £5</div></div>
-  <div class="card"><b>Money</b><div class="cap">Competition fee £50 per player covers all prizes. Bring cash for the auction evening (£25 recommended) and the lost balls guess (£2 a go). Ties are decided on countback.</div></div>`;
+  <div class="card"><b>Ties</b><div class="cap">Daily ties: countback on back 9 points, then the last 6 holes, then the last 3. Front 9 and back 9 prize ties are settled on countback too. Overall ties: round 4 total, then round 4 back 9, then round 4 front 9.</div></div>
+  <div class="card"><b>Money</b><div class="cap">Competition fee £50 per player covers all prizes. Bring cash for the auction evening (£25 recommended) and the lost balls guess (£2 a go).</div></div>`;
+}
+function viewPrizes(c){
+  const P=L.prizes(),fin=D.Matches.length&&D.Matches.every(m=>m.Result),team=fin&&c.H!==c.L?(c.H>c.L?"Highgate":"Lodge"):null;
+  const rows=P.rounds.map(e=>`<h2>Round ${esc(e.round)} · ${esc(e.course)}</h2>`+(e.done?`<div class="card">${e.places.map(p=>`<div class="grp"><span>${p.pos}. ${esc(p.name)} <span class="cap">${p.pts} pts</span></span><b>£${p.amt}</b></div>`).join("")}<div class="grp"><span>Front 9: ${esc(e.f9.name)}</span><b>£5</b></div><div class="grp"><span>Back 9: ${esc(e.b9.name)}</span><b>£5</b></div></div>`+(e.singles?"":e.pairs.length?`<div class="card">${e.pairs.map(p=>`<div class="grp"><span>${p.pos===1?"Winning pair":"Runners up"}: ${esc(p.pair)}</span><b>£${p.amt} each</b></div>`).join("")}</div>`:`<p class="note">Pairs prizes appear once every pair score is in.</p>`)+e.flags.map(f=>`<p class="note dn">⚠ ${f}</p>`).join(""):`<p class="empty">Prizes are confirmed once every card is in.</p>`)).join("");
+  const tot=Object.entries(P.tot).sort((a,b)=>b[1]-a[1]);
+  return `<h2>Prize money</h2>${rows}<h2>Overall</h2>${P.overall.done?`<div class="card">${P.overall.list.map(p=>`<div class="grp"><span>${p.pos}. ${esc(p.name)} <span class="cap">${p.pts} pts</span></span><b>£${p.amt}</b></div>`).join("")}</div>${P.overall.flags.map(f=>`<p class="note dn">⚠ ${f}</p>`).join("")}`:`<p class="empty">Overall prizes are confirmed after round 4.</p>`}
+  ${team?`<div class="card"><b>Cup winners: ${team}</b><div class="cap">£20 each, paid by the losing captain</div></div>`:""}
+  <h2>Winnings so far</h2><div class="card" style="padding:4px 8px"><table>${tot.map(([n,a],i)=>`<tr><td class="n">${i+1}</td><td>${esc(n)}</td><td class="n">£${a}</td></tr>`).join("")||'<tr><td class="empty">Nothing awarded yet.</td></tr>'}</table></div><p class="note">Winnings from the daily and overall prizes. The cup prize and your £50 entry are not included.</p>`;
 }
 function viewCourses(c){
   return `<h2>Courses</h2>`+(D.Courses.length?D.Courses:D.Rounds.map(r=>({Course:r.Course}))).map(k=>{const r=D.Rounds.find(x=>x.Course===k.Course);
@@ -306,7 +310,7 @@ function viewAwards(){
 }
 const viewPin=()=>viewComps().split("<!--B-->")[0],viewBombers=()=>viewComps().split("<!--B-->")[1];
 /* ===== shell ===== */
-const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights]};
+const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],prizes:["Prize money",viewPrizes],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights]};
 const NAV=["home","board","cup","me","more"];
 function draw(){
   c0=calc();const k=(location.hash||"#home").slice(1);const v=VIEWS[k]||VIEWS.home;
