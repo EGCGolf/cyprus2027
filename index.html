@@ -74,11 +74,13 @@ a.card{display:block;color:inherit;text-decoration:none}
 .tl{border-left:3px solid var(--sun);padding-left:12px;margin-left:6px}.tl .card{position:relative}.tl .card:before{content:"";position:absolute;left:-21px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--sun)}
 .trophy{text-align:center}.trophy .e{font-size:36px}
 .bar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar2 i{display:block;height:100%}
+#lb iframe{display:none;width:96%;height:80%;border:0}#lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;font-size:30px;color:#fff;background:none;border:0}
+.ph{position:relative}.ph b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
 </style>
 </head>
 <body>
 <header><h1>Cyprus Golf Tour</h1><span class="live"><i></i>Live</span></header>
-<main id="app"><p class="empty">Loading…</p></main><div id="lb" onclick="this.style.display='none'"><img alt=""></div>
+<main id="app"><p class="empty">Loading…</p></main><div id="lb" onclick="closeLb()"><button class="x" onclick="closeLb()" aria-label="Close">✕</button><img alt=""><iframe allow="autoplay; fullscreen" allowfullscreen></iframe></div>
 <nav id="nav"></nav>
 <script src="config.js"></script>
 <script src="logic.js"></script>
@@ -86,6 +88,7 @@ a.card{display:block;color:inherit;text-decoration:none}
 /* ===== SETTINGS: paste your Google Sheet ID between the quotes (leave blank for demo data) ===== */
 const SHEET_ID = (window.CFG && CFG.SHEET_ID) || "1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0";
 const REFRESH_SECONDS = 60;
+const API = (window.CFG && CFG.ADMIN_URL) || "https://script.google.com/macros/s/AKfycbw8zJ7t6tyGsCMNut9x0ghJMC85Ex7kxA4hzmUu4gIw1EmIxExYcgyf9yhddRUcmZrJ/exec";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = v => parseFloat(v) || 0;
@@ -165,8 +168,10 @@ async function weather(){
     wxHtml=j.daily.time.map((t,i)=>`<div class="wd"><small>${fd(t).split(" ")[0]}</small><div>${ic(j.daily.weathercode[i])}</div><b>${Math.round(j.daily.temperature_2m_max[i])}°</b><br><small>${Math.round(j.daily.temperature_2m_min[i])}°</small></div>`).join("")}
   catch(e){wxHtml="<span class='cap'>Weather unavailable right now.</span>";wxAt=0}
   const el=document.getElementById("wx");if(el)el.innerHTML=wxHtml}
-function photoGrid(list){return list.map(x=>`<img src="${esc(pic(x.URL))}" data-f="${esc(pic(x.URL))}" alt="${esc(x.Caption)}" loading="lazy" onclick="openImg(this.dataset.f)">`).join("")}
-function openImg(u){const l=document.getElementById("lb");l.querySelector("img").src=u;l.style.display="flex"}
+function photoGrid(list){return list.map(x=>{const v=/^video/i.test(x.Type||""),u=pic(x.URL),id=(/\/d\/([\w-]+)/.exec(x.URL)||[])[1],full=v&&id?`https://drive.google.com/file/d/${id}/preview`:u.replace("w1200","w2400");
+  return `<div class="ph"><img src="${esc(u)}" alt="${esc(x.Caption)}" loading="lazy" data-f="${esc(full)}" data-v="${v?1:""}" onclick="openImg(this.dataset.f,this.dataset.v)">${v?"<b>▶ video</b>":""}</div>`}).join("")}
+function openImg(u,v){const l=document.getElementById("lb"),i=l.querySelector("img"),f=l.querySelector("iframe");if(v){f.src=u;f.style.display="block";i.style.display="none"}else{i.src=u;i.style.display="block";f.style.display="none";f.src=""}l.style.display="flex"}
+function closeLb(){const l=document.getElementById("lb");l.style.display="none";l.querySelector("iframe").src=""}
 function viewHome(c){
   const next=D.Rounds.find(r=>!D.Scores.some(s=>s.Round==r.Round))||D.Rounds[D.Rounds.length-1];
   const lead=[...c.rows].filter(r=>r.total>0).sort((a,b)=>a.pos-b.pos)[0];
@@ -255,7 +260,7 @@ function viewComps(){
 const pickerH=()=>`<select class="pick" onchange="setMe(this.value)"><option value="">Choose your name</option>${D.Players.map(p=>`<option${p.Name===meName?" selected":""}>${esc(p.Name)}</option>`).join("")}</select>`;
 let meName="";try{meName=localStorage.getItem("me")||""}catch(e){}
 function setMe(v){meName=v;try{localStorage.setItem("me",v)}catch(e){}draw()}
-const pass=f=>`<div class="bp"><div class="bp-top"><span>${esc(f.Direction)}</span><b>${esc(f.FlightNo)}</b></div><div class="bp-mid"><div><small>From</small><b>${esc(f.Airport)}</b></div><div style="text-align:right"><small>Departs</small><b>${esc(f.Departs)}</b></div></div><div class="bp-bot"><div><small>Seat</small><b>${esc(f.Seat||"–")}</b></div><div><small>Gate</small><b>${esc(f.Gate||"TBC")}</b></div><div><small>Booking ref</small><b>${esc(f.BookingRef||"–")}</b></div></div>${f.PassURL?`<a class="btn" href="${esc(f.PassURL)}" target="_blank" rel="noopener">Open boarding pass</a>`:`<p class="cap">Your boarding pass appears here once online check-in opens, 48 hours before.</p>`}</div>`;
+const pass=f=>`<div class="bp"><div class="bp-top"><span>${esc(f.Direction)}</span><b>${esc(f.FlightNo)}</b></div><div class="bp-mid"><div><small>From</small><b>${esc(f.Airport)}</b></div><div style="text-align:right"><small>Departs</small><b>${esc(f.Departs)}</b></div></div><div class="bp-bot"><div><small>Seat</small><b>${esc(f.Seat||"–")}</b></div><div><small>Gate</small><b>${esc(f.Gate||"TBC")}</b></div><div><small>Booking ref</small><b>${esc(f.BookingRef||"–")}</b></div></div><div class="cap" style="margin:0 14px 10px">🧳 ${esc(D.cfg.Luggage||"22kg checked golf bag + 10kg carry-on bag included")}</div>${f.PassURL?`<a class="btn" href="${esc(f.PassURL)}" target="_blank" rel="noopener">Open boarding pass</a>`:`<p class="cap">Your boarding pass appears here once online check-in opens, 48 hours before.</p>`}</div>`;
 const myFlights=()=>D.Flights.filter(f=>f.Player===meName).map(pass).join("")||'<p class="empty">No flight details for you yet.</p>';
 function myAuction(){const m=auc().B[meName];if(!m)return `<h2>My auction</h2><p class="empty">No auction bids yet.</p>`;
   return `<h2>My auction</h2><div class="card">${Object.keys(m.rounds).sort().map(r=>{const x=m.rounds[r];return `<div style="padding:6px 0;border-top:1px solid var(--line)"><b>Round ${r}</b> <span class="cap">${x.done?"":"(result pending)"}</span>${x.lots.map(l=>`<div class="grp"><span>${esc(l.player)}<div class="cap">£${l.share.toFixed(2)}${l.with.length?" · with "+l.with.map(esc).join(", "):""}</div></span></div>`).join("")}${x.done?`<div class="grp"><span class="cap">Won £${x.win.toFixed(2)}</span><b class="${x.net<0?"dn":"up"}">${fm(x.net)}</b></div>`:""}</div>`}).join("")}<div class="grp" style="border-top:2px solid var(--line);padding-top:6px"><b>Total bet £${m.bet.toFixed(2)}</b><b class="${m.net<0?"dn":"up"}">${fm(m.net)}</b></div></div>`}
@@ -301,10 +306,36 @@ function viewTransport(){
   return `<h2>Transport & itinerary</h2>`+(Object.keys(g).sort().map(d=>`<h3 style="font-size:19px;margin:12px 0 6px">${fd(d,1)}</h3>`+g[d].sort((a,b)=>a.Time>b.Time?1:-1).map(t=>`<div class="card grp"><div><b>${esc(t.Type)}</b><div class="cap">${esc(t.Pickup)}${t.Destination?" → "+esc(t.Destination):""}${t.Notes?" · "+esc(t.Notes):""}</div></div><b class="num" style="font-size:22px;color:var(--sea)">${esc(t.Time)}</b></div>`).join("")).join("")||'<p class="empty">Schedule coming soon.</p>');
 }
 let phG="All";
+const up={busy:false,msg:""};
+function upMsg(m){up.msg=m;const e=document.getElementById("upm");if(e)e.textContent=m}
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function shrink(f){if(!f.type.startsWith("image/"))return f;try{const bm=await createImageBitmap(f),k=Math.min(1,1920/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.82))}catch(e){return f}}
+async function doUpload(){
+  const inp=document.getElementById("upf"),files=[...inp.files],who=document.getElementById("upw").value;
+  if(!files.length)return upMsg("Choose a photo or video first.");
+  if(!who)return upMsg("Pick your name so we know who took it.");
+  up.busy=true;let ok=0;
+  for(let i=0;i<files.length;i++){
+    upMsg(`Uploading ${i+1} of ${files.length}… keep this page open`);
+    try{const blob=await shrink(files[i]);
+      if(blob.size>25e6){upMsg(`${files[i].name} is over 25 MB, skipped. Use the big video link if you have one.`);await new Promise(r=>setTimeout(r,2500));continue}
+      const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"upload",gallery:document.getElementById("upg").value,uploader:who,caption:document.getElementById("upc").value,name:files[i].name,mime:blob.type||files[i].type,data:await b64(blob)})}),j=await r.json();
+      if(j.ok)ok++;else{upMsg(j.error);await new Promise(r=>setTimeout(r,2500))}
+    }catch(e){upMsg("Upload failed. Check your signal and try again.");await new Promise(r=>setTimeout(r,2500))}
+  }
+  up.busy=false;inp.value="";up.msg=ok?`${ok} uploaded. Thanks!`:up.msg;await refresh();
+}
 function viewMedia(){
-  const G=["All","Travel Day","Round 1","Round 2","Round 3","Round 4","Awards Night","Team Photos","General"];
-  const list=D.Photos.filter(x=>phG==="All"||x.Gallery===phG).reverse();
-  return `<h2>Photos</h2><div class="tabs">${G.map(g=>`<button class="${g===phG?"on":""}" onclick="phG='${g}';draw()">${g}</button>`).join("")}</div>${list.length?`<div class="photos">${photoGrid(list)}</div>`:'<p class="empty">No photos here yet.</p>'}<p class="note">Tap a photo to view it full screen.</p>`;
+  const G=["Travel Day","Round 1","Round 2","Round 3","Round 4","Awards Night","Team Photos","General"],T=["All",...G];
+  const list=D.Photos.filter(x=>phG==="All"||x.Gallery===phG).reverse(),dg=G.includes(phG)?phG:"General";
+  return `<h2>Photos & videos</h2><div class="card"><b>Add yours</b>
+  <select id="upg" class="pick" style="margin-top:8px">${G.map(g=>`<option${g===dg?" selected":""}>${g}</option>`).join("")}</select>
+  <select id="upw" class="pick"><option value="">Who are you?</option>${D.Players.map(p=>`<option${p.Name===meName?" selected":""}>${esc(p.Name)}</option>`).join("")}</select>
+  <input id="upc" class="pick" placeholder="Caption (optional)"><input id="upf" class="pick" type="file" accept="image/*,video/*" multiple>
+  <button class="btn" style="width:100%;border:0" onclick="doUpload()"${up.busy?" disabled":""}>Upload</button>
+  <div class="cap" id="upm" style="margin-top:6px">${esc(up.msg)}</div>
+  <p class="cap">Photos are shrunk for you. Videos must be under 25 MB, around 20 seconds.${D.cfg.VideoFolderURL?` For longer videos <a href="${esc(D.cfg.VideoFolderURL)}" target="_blank" rel="noopener">use the big video folder</a>.`:""}</p></div>
+  <div class="tabs">${T.map(g=>`<button class="${g===phG?"on":""}" onclick="phG='${g}';draw()">${g}</button>`).join("")}</div>${list.length?`<div class="photos">${photoGrid(list)}</div>`:'<p class="empty">No photos here yet. Be the first.</p>'}<p class="note">Tap a photo or video to view it full screen.</p>`;
 }
 function viewHighlights(){
   return `<h2>Highlights</h2><div class="tl">${[...D.Highlights].reverse().map(h=>`<div class="card"><b>${esc(h.Title)}</b> <span class="cap">${esc(h.Date)}</span><p>${esc(h.Text)}</p></div>`).join("")||'<p class="empty">The stories start once the golf does.</p>'}</div>`;
@@ -322,7 +353,7 @@ function draw(){
   document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(id==="more"&&!NAV.includes(VIEWS[k]?k:"home")))?"on":""}">${VIEWS[id][0].split(" ")[0]==="Ryder"?"Cup":VIEWS[id][0].split(" ")[0]==="My"?"Me":VIEWS[id][0]}</a>`).join("");
   if(k==="home")weather();
 }
-async function refresh(){try{await load();draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
+async function refresh(){try{await load();if(location.hash==="#media"&&(up.busy||document.getElementById("upf")?.files?.length))return;draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
 addEventListener("hashchange",()=>{draw();scrollTo(0,0)});
 refresh();setInterval(refresh,REFRESH_SECONDS*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 

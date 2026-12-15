@@ -16,6 +16,10 @@ button,select,input{font:inherit;border:1px solid var(--line);border-radius:8px;
 h2{font-size:18px;margin:12px 0 6px}small,.cap{color:var(--mute);font-size:13px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px;border-radius:10px;background:#12202b;color:#fff;display:none;text-align:center}
 #toast.bad{background:#b3261e}
+.vs{display:flex;gap:6px;align-items:stretch;margin-top:8px}.side{flex:1;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;min-width:0}
+.side.hg{background:#eaf4d0;border:2px solid #8fbf2f}.side.lg{background:#e3e8f3;border:2px solid #16213e}.side select{width:100%}
+.v{align-self:center;font:800 22px system-ui;color:var(--mute)}
+.tg{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700}.tg.h{background:#8fbf2f;color:#1c2a05}.tg.l{background:#16213e;color:#fff}
 </style></head><body>
 <header>Cyprus 2027 · Admin</header>
 <main>
@@ -55,12 +59,11 @@ function show(){
 /* ---- Pairings ---- */
 function pairs(){
   const s=isSingles(round),n=s?10:5,per=s?1:2,gOf=i=>s?Math.floor(i/2)+1:i+1,old=(D.Matches||[]).filter(m=>m.Round==round);
-  const tee=nm=>(D.Pairings||[]).find(p=>p.Round==round&&p.Player===nm)?.TeeTime||"";
   let h=`<small>${s?"Singles: each match is 1 v 1 and two matches share a group of four.":"Pairs: each match is 2 v 2 and forms one group."} Tee times are set automatically from the first tee time, 10 minutes apart.</small>`;
   for(let i=0;i<n;i++){const m=old[i]||{},hs=(m.Highgate||"").split(" & "),ls=(m.Lodge||"").split(" & ");
     h+=`<div class="card"><b>Match ${i+1}</b> <small>Group ${gOf(i)} · tee ${teeFor(gOf(i))||"add FirstTee to the Rounds tab"}</small>
-    <div class="row">    ${[...Array(per)].map((_,j)=>`<select id="h${i}_${j}">${opts(team("Highgate"),hs[j])}</select>`).join("")}
-    ${[...Array(per)].map((_,j)=>`<select id="l${i}_${j}">${opts(team("Lodge"),ls[j])}</select>`).join("")}</div></div>`}
+    <div class="vs"><div class="side hg"><span class="tg h">Highgate</span>${[...Array(per)].map((_,j)=>`<select id="h${i}_${j}">${opts(team("Highgate"),hs[j])}</select>`).join("")}</div><div class="v">V</div>
+    <div class="side lg"><span class="tg l">Lodge</span>${[...Array(per)].map((_,j)=>`<select id="l${i}_${j}">${opts(team("Lodge"),ls[j])}</select>`).join("")}</div></div></div>`}
   return h+`<button class="save" onclick="savePairs(${n},${per})">Save round ${round} pairings</button>`;
 }
 async function savePairs(n,per){
@@ -91,7 +94,7 @@ async function saveAuction(){
 function results(){
   if(!matchState||matchState.r!==round)matchState={r:round,rows:(D.Matches||[]).filter(m=>m.Round==round).map(m=>({...m}))};
   if(!matchState.rows.length)return `<p class="cap">Set the pairings for round ${round} first.</p>`;
-  return matchState.rows.map((m,i)=>`<div class="card"><div>${esc(m.Highgate)} <small>v</small> ${esc(m.Lodge)}</div><div class="row res">
+  return matchState.rows.map((m,i)=>`<div class="card"><div class="vs" style="margin:0 0 6px"><div class="side hg">${esc(m.Highgate)}</div><div class="v">V</div><div class="side lg">${esc(m.Lodge)}</div></div><div class="row res">
   ${[["H","Highgate"],["Halved","Halved"],["L","Lodge"],["","To play"]].map(([v,l])=>`<button class="${v}${m.Result===v?" on":""}" onclick="matchState.rows[${i}].Result='${v}';show()">${l}</button>`).join("")}</div></div>`).join("")+`<button class="save" onclick="saveResults()">Save results</button>`;
 }
 async function saveResults(){if(await api("Matches","replaceRound",matchState.rows.map(m=>({Round:round,Highgate:m.Highgate,Lodge:m.Lodge,Result:m.Result})))){await load();matchState=null;toast("Results saved");show()}}
@@ -116,7 +119,7 @@ function pairscores(){
   const st=ps[round],sc=p=>st[p].s===""?null:Number(st[p].s),rk=pl.filter(p=>sc(p)!==null).sort((a,b)=>sc(b)-sc(a)||(Number(st[a].o)||999)-(Number(st[b].o)||999));
   return `<small>Enter each pair's score for the day. The best pair wins £20 each and the second pair £10 each. If pairs are level near the top, a countback order box appears (1 = wins).</small>`+pl.map((p,i)=>{
     const pos=rk.indexOf(p),first=rk.findIndex(q=>sc(q)===sc(p)),same=rk.filter(q=>sc(q)===sc(p)).length>1,tied=pos>=0&&same&&first<=2;
-    return `<div class="card"><b>${esc(p)}</b> <small>${pos>=0?"Position "+(pos+1):""}</small><div class="row"><input type="number" inputmode="numeric" placeholder="Pair score" value="${esc(st[p].s)}" onchange="setPS(${i},'s',this.value)">${tied?`<input type="number" placeholder="Countback order" value="${esc(st[p].o)}" onchange="setPS(${i},'o',this.value)">`:""}</div></div>`}).join("")+`<button class="save" onclick="savePS()">Save pair scores</button>`;
+    return `<div class="card" style="border-left:6px solid ${i%2?"#16213e":"#8fbf2f"}"><span class="tg ${i%2?"l":"h"}">${i%2?"Lodge":"Highgate"}</span> <b>${esc(p)}</b> <small>${pos>=0?"Position "+(pos+1):""}</small><div class="row"><input type="number" inputmode="numeric" placeholder="Pair score" value="${esc(st[p].s)}" onchange="setPS(${i},'s',this.value)">${tied?`<input type="number" placeholder="Countback order" value="${esc(st[p].o)}" onchange="setPS(${i},'o',this.value)">`:""}</div></div>`}).join("")+`<button class="save" onclick="savePS()">Save pair scores</button>`;
 }
 async function savePS(){const st=ps[round],rows=pl.filter(p=>st[p].s!=="").map(p=>({Round:round,Pair:p,Score:st[p].s,Order:st[p].o}));if(await api("PairScores","replaceRound",rows)){await load();ps={};toast("Pair scores saved");show()}}
 /* ---- Countback ---- */
