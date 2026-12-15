@@ -319,9 +319,10 @@ async function doUpload(){
     upMsg(`Uploading ${i+1} of ${files.length}… keep this page open`);
     try{const blob=await shrink(files[i]);
       if(blob.size>25e6){upMsg(`${files[i].name} is over 25 MB, skipped. Use the big video link if you have one.`);await new Promise(r=>setTimeout(r,2500));continue}
-      const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"upload",gallery:document.getElementById("upg").value,uploader:who,caption:document.getElementById("upc").value,name:files[i].name,mime:blob.type||files[i].type,data:await b64(blob)})}),j=await r.json();
-      if(j.ok)ok++;else{upMsg(j.error);await new Promise(r=>setTimeout(r,2500))}
-    }catch(e){upMsg("Upload failed. Check your signal and try again.");await new Promise(r=>setTimeout(r,2500))}
+      const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"upload",gallery:document.getElementById("upg").value,uploader:who,caption:document.getElementById("upc").value,name:files[i].name,mime:blob.type||files[i].type,data:await b64(blob)})}),txt=await r.text();let j;
+      try{j=JSON.parse(txt)}catch(x){throw new Error("The Google script sent back an error page: "+txt.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,200))}
+      if(j.ok)ok++;else{upMsg("Not saved: "+j.error);await new Promise(r=>setTimeout(r,4000))}
+    }catch(e){upMsg("Upload failed: "+(e.message||e));await new Promise(r=>setTimeout(r,6000))}
   }
   up.busy=false;inp.value="";up.msg=ok?`${ok} uploaded. Thanks!`:up.msg;await refresh();
 }
