@@ -29,7 +29,7 @@ h2{font-size:18px;margin:12px 0 6px}small,.cap{color:var(--mute);font-size:13px}
 <script>
 const SHEET_ID=CFG.SHEET_ID||"1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0",URL_=CFG.ADMIN_URL||"https://script.google.com/macros/s/AKfycbw8zJ7t6tyGsCMNut9x0ghJMC85Ex7kxA4hzmUu4gIw1EmIxExYcgyf9yhddRUcmZrJ/exec";
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const TABS=["Players","Rounds","Scores","Pairings","Matches","Auction","Countback","PairScores"];
+const TABS=["Players","Rounds","Scores","Pairings","Matches","Auction","Countback","PairScores","Fines"];
 let D={},round="1",tab="Pairings",lots={},matchState=null;
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
@@ -45,27 +45,27 @@ async function api(tab,action,rows,rd){
 }
 const players=()=>D.Players||[],team=t=>players().filter(p=>p.Team===t);
 const opts=(list,v)=>`<option value="">–</option>`+list.map(p=>`<option${p.Name===v?" selected":""}>${esc(p.Name)}</option>`).join("");
+const teeFor=g=>{const R=(D.Rounds||[]).find(x=>x.Round==round),m=/(\d{1,2})[:.](\d{2})/.exec(R?.FirstTee||"");if(!m)return "";const x=+m[1]*60+ +m[2]+10*(g-1);return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
 const isSingles=r=>{const R=(D.Rounds||[]).find(x=>x.Round==r);return r=="4"||/singles/i.test(R?.Format||"")};
 function show(){
   $("rounds").innerHTML=["1","2","3","4"].map(r=>`<button class="${r==round?"on":""}" onclick="round='${r}';lots={};matchState=null;show()">Round ${r}</button>`).join("");
-  $("tabs").innerHTML=["Pairings","Auction","Results","Scores","Pair scores","Countback","Quick add"].map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${t}</button>`).join("");
-  $("pane").innerHTML=({Pairings:pairs,Auction:auction,Results:results,Scores:scores,"Pair scores":pairscores,Countback:countback,"Quick add":quick})[tab]();
+  $("tabs").innerHTML=["Pairings","Auction","Results","Scores","Pair scores","Countback","Quick add","Fines"].map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${t}</button>`).join("");
+  $("pane").innerHTML=({Pairings:pairs,Auction:auction,Results:results,Scores:scores,"Pair scores":pairscores,Countback:countback,"Quick add":quick,Fines:fines})[tab]();
 }
 /* ---- Pairings ---- */
 function pairs(){
-  const s=isSingles(round),n=s?10:5,per=s?1:2,old=(D.Matches||[]).filter(m=>m.Round==round);
+  const s=isSingles(round),n=s?10:5,per=s?1:2,gOf=i=>s?Math.floor(i/2)+1:i+1,old=(D.Matches||[]).filter(m=>m.Round==round);
   const tee=nm=>(D.Pairings||[]).find(p=>p.Round==round&&p.Player===nm)?.TeeTime||"";
-  let h=`<small>${s?"Singles: each match is 1 v 1 and two matches share a group of four.":"Pairs: each match is 2 v 2 and forms one group."} Tee time for a group comes from its first match.</small>`;
+  let h=`<small>${s?"Singles: each match is 1 v 1 and two matches share a group of four.":"Pairs: each match is 2 v 2 and forms one group."} Tee times are set automatically from the first tee time, 10 minutes apart.</small>`;
   for(let i=0;i<n;i++){const m=old[i]||{},hs=(m.Highgate||"").split(" & "),ls=(m.Lodge||"").split(" & ");
-    h+=`<div class="card"><b>Match ${i+1}</b> <small>Group ${s?Math.floor(i/2)+1:i+1}</small>
-    <div class="row"><input id="t${i}" placeholder="Tee time e.g. 11:30" value="${esc(tee(hs[0]))}">
-    ${[...Array(per)].map((_,j)=>`<select id="h${i}_${j}">${opts(team("Highgate"),hs[j])}</select>`).join("")}
+    h+=`<div class="card"><b>Match ${i+1}</b> <small>Group ${gOf(i)} · tee ${teeFor(gOf(i))||"add FirstTee to the Rounds tab"}</small>
+    <div class="row">    ${[...Array(per)].map((_,j)=>`<select id="h${i}_${j}">${opts(team("Highgate"),hs[j])}</select>`).join("")}
     ${[...Array(per)].map((_,j)=>`<select id="l${i}_${j}">${opts(team("Lodge"),ls[j])}</select>`).join("")}</div></div>`}
   return h+`<button class="save" onclick="savePairs(${n},${per})">Save round ${round} pairings</button>`;
 }
 async function savePairs(n,per){
   const P=[],M=[],seen=new Set(),old=D.Matches||[];
-  for(let i=0;i<n;i++){const g=per==1?Math.floor(i/2)+1:i+1,t=$("t"+(per==1?i-i%2:i)).value.trim();
+  for(let i=0;i<n;i++){const g=per==1?Math.floor(i/2)+1:i+1,t=teeFor(g);
     const hs=[...Array(per)].map((_,j)=>$(`h${i}_${j}`).value),ls=[...Array(per)].map((_,j)=>$(`l${i}_${j}`).value);
     for(const nm of [...hs,...ls]){if(!nm)return toast(`Match ${i+1} is missing a player`,1);if(seen.has(nm))return toast(`${nm} is picked twice`,1);seen.add(nm);P.push({Round:round,Group:""+g,TeeTime:t,Player:nm})}
     const H=hs.join(" & "),L=ls.join(" & "),prev=old.find(m=>m.Round==round&&m.Highgate===H&&m.Lodge===L);
@@ -98,9 +98,10 @@ async function saveResults(){if(await api("Matches","replaceRound",matchState.ro
 /* ---- Scores ---- */
 function scores(){
   const sc=(D.Scores||[]).filter(s=>s.Round==round);
-  return `<small>Stableford points for each nine, from the cards.</small>`+players().map((p,i)=>{const s=sc.find(x=>x.Player===p.Name)||{};
-  return `<div class="card"><div class="row"><b style="flex:2">${esc(p.Name)}</b><input id="f${i}" type="number" inputmode="numeric" placeholder="Front 9" value="${esc(s.StablefordF9)}"><input id="b${i}" type="number" inputmode="numeric" placeholder="Back 9" value="${esc(s.StablefordB9)}"></div></div>`}).join("")+`<button class="save" onclick="saveScores()">Save round ${round} scores</button>`;
+  return `<small>Stableford points for each nine, from the cards. The total shows on the right.</small>`+players().map((p,i)=>{const s=sc.find(x=>x.Player===p.Name)||{};
+  return `<div class="card"><div class="row"><b style="flex:2">${esc(p.Name)}</b><input id="f${i}" oninput="tot(${i})" type="number" inputmode="numeric" placeholder="Front 9" value="${esc(s.StablefordF9)}"><input id="b${i}" oninput="tot(${i})" type="number" inputmode="numeric" placeholder="Back 9" value="${esc(s.StablefordB9)}"><b id="tt${i}" style="text-align:right">${(+s.StablefordF9||0)+(+s.StablefordB9||0)||""}</b></div></div>`}).join("")+`<button class="save" onclick="saveScores()">Save round ${round} scores</button>`;
 }
+function tot(i){$("tt"+i).textContent=(+$("f"+i).value||0)+(+$("b"+i).value||0)||""}
 async function saveScores(){
   const rows=[];players().forEach((p,i)=>{const f=$("f"+i).value,b=$("b"+i).value;if(f!==""||b!=="")rows.push({Round:round,Player:p.Name,StablefordF9:f||0,StablefordB9:b||0})});
   if(await api("Scores","replaceRound",rows)){await load();toast("Scores saved");show()}
@@ -146,13 +147,15 @@ async function saveCB(){
 /* ---- Quick add ---- */
 function quick(){
   const pl=`<select id="qp">${opts(players())}</select>`;
-  return `<h2>Fine</h2><div class="card"><div class="row">${pl}<input id="fr" placeholder="Reason, e.g. Too drunk"><input id="fa" type="number" inputmode="decimal" placeholder="£"></div><button class="save" onclick="addFine()">Add fine</button></div>
-  <h2>Nearest the Pin</h2><div class="card"><div class="row"><input id="nh" placeholder="Hole"><select id="np">${opts(players())}</select><input id="nd" placeholder="Distance e.g. 2.4m"></div><button class="save" onclick="addNtp()">Add winner</button></div>
+  return `<h2>Nearest the Pin</h2><div class="card"><div class="row"><input id="nh" placeholder="Hole"><select id="np">${opts(players())}</select><input id="nd" placeholder="Distance e.g. 2.4m"></div><button class="save" onclick="addNtp()">Add winner</button></div>
   <h2>Longest Drive</h2><div class="card"><div class="row"><input id="lh" placeholder="Hole"><select id="lp">${opts(players())}</select><input id="ld" placeholder="Distance e.g. 287 yds"><select id="lf"><option value="Y">In fairway</option><option value="N">Missed fairway</option></select></div><button class="save" onclick="addLd()">Add winner</button></div>
   <h2>Announcement</h2><div class="card"><div class="row"><input id="at" placeholder="Title"><input id="ax" placeholder="Message"></div><button class="save" onclick="addAnn()">Post announcement</button></div>
   <small>To correct or delete an entry, edit its row in the Sheet.</small>`;
 }
-async function add(tab,row,clear){if(await api(tab,"append",[row])){toast("Added");clear.forEach(i=>$(i).value="")}}
+async function add(tb,row,clear){if(await api(tb,"append",[row])){toast("Added");clear.forEach(i=>$(i).value="");await load();if(tab==="Fines")show()}}
+function fines(){
+  return `<h2>Issue a fine</h2><div class="card"><div class="row"><select id="qp">${opts(players())}</select></div><div class="row">${["Too drunk","Not on time","Looks scruffy"].map(r=>`<button onclick="$('fr').value='${r}'">${r}</button>`).join("")}</div><div class="row"><input id="fr" placeholder="Reason"><input id="fa" type="number" inputmode="decimal" placeholder="£"></div><button class="save" onclick="addFine()">Add fine</button></div><small>Fines are recorded against the round selected at the top.</small><h2>Recent fines</h2>`+([...(D.Fines||[])].reverse().slice(0,10).map(f=>`<div class="card"><b>${esc(f.Player)}</b> £${esc(f.Amount)}<div class="cap">${esc(f.Reason)} · Round ${esc(f.Round)}</div></div>`).join("")||'<p class="cap">No fines yet.</p>');
+}
 function addFine(){const p=$("qp").value,r=$("fr").value,a=$("fa").value;if(!p||!r||!a)return toast("Player, reason and amount are needed",1);add("Fines",{Date:new Date().toISOString().slice(0,10),Round:round,Player:p,Reason:r,Amount:a},["fr","fa"])}
 function addNtp(){const p=$("np").value,h=$("nh").value,d=$("nd").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("NearestPin",{Round:round,Hole:h,Player:p,Distance:d},["nh","nd"])}
 function addLd(){const p=$("lp").value,h=$("lh").value,d=$("ld").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("LongDrive",{Round:round,Hole:h,Player:p,Distance:d,Fairway:$("lf").value},["lh","ld"])}

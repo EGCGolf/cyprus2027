@@ -210,29 +210,31 @@ function viewPairings(c){
   return `<h2>Pairings & tee times</h2>`+D.Rounds.map(r=>`<h3 style="font-size:19px;margin:14px 0 6px">Round ${esc(r.Round)} · ${esc(r.Course)} · ${esc(r.FirstTee)}</h3>${tees(r.Round)}`).join("");
 }
 
-function viewAuction(c){
-  const bidders={},daily=[];
-  D.Rounds.forEach(r=>{
-    const buys=D.Auction.filter(a=>a.Round==r.Round);if(!buys.length)return;
-    const pot=buys.reduce((s,a)=>s+num(a.Price),0), sc=c.sc;
-    const tot=n=>sc[n]?.[r.Round]?.t??-1, top=Math.max(...buys.map(a=>tot(a.Player)));
-    const done=D.Scores.some(s=>s.Round==r.Round), winners=done?buys.filter(a=>tot(a.Player)===top):[];
-    const day={round:r.Round,pot,win:winners.map(w=>w.Player),lines:{}};
-    buys.forEach(a=>{const bs=a.Bidders.split(/[\/,&]/).map(s=>s.trim()).filter(Boolean);
-      bs.forEach(b=>{(day.lines[b]??=0);day.lines[b]-=num(a.Price)/bs.length});});
-    winners.forEach(a=>{const bs=a.Bidders.split(/[\/,&]/).map(s=>s.trim()).filter(Boolean);
-      bs.forEach(b=>{day.lines[b]+=pot/winners.length/bs.length})});
-    Object.entries(day.lines).forEach(([b,v])=>bidders[b]=(bidders[b]||0)+(done?v:0));
-    day.done=done;daily.push(day);
+const fm=v=>(v<0?"−":"+")+"£"+Math.abs(v).toFixed(2);
+function auc(){
+  const days=[],B={},sp=x=>String(x).split(/[\/,&]/).map(y=>y.trim()).filter(Boolean);
+  D.Rounds.forEach(R=>{const buys=D.Auction.filter(a=>a.Round==R.Round);if(!buys.length)return;
+    const rank=L.dayRank(R.Round),done=rank.length>0&&rank.length>=D.Players.length,at=n=>rank.find(x=>x.name===n);
+    const lots=buys.map(a=>({player:a.Player,price:num(a.Price),bidders:sp(a.Bidders),pts:at(a.Player)?.t??null,pos:at(a.Player)?.pos??999}));
+    const pot=lots.reduce((t,l)=>t+l.price,0),win=done?[...lots].sort((x,y)=>x.pos-y.pos)[0]:null;
+    days.push({round:R.Round,course:R.Course,pot,done,lots,win});
+    lots.forEach(l=>l.bidders.forEach(b=>{const m=B[b]??={bet:0,net:0,rounds:{}},x=m.rounds[R.Round]??={lots:[],bet:0,win:0,net:0,done},sh=l.price/l.bidders.length;
+      x.lots.push({player:l.player,share:sh,with:l.bidders.filter(y=>y!==b)});x.bet+=sh;m.bet+=sh}));
+    if(win)win.bidders.forEach(b=>{B[b].rounds[R.Round].win+=pot/win.bidders.length});
+    Object.values(B).forEach(m=>{const x=m.rounds[R.Round];if(x&&done){x.net=x.win-x.bet;m.net+=x.net}});
   });
-  const money=v=>(v<0?"−":"+")+"£"+Math.abs(v).toFixed(2);
-  const board=Object.entries(bidders).sort((a,b)=>b[1]-a[1]);
-  return `<h2>Auction</h2><p class="note">The whole day's pot goes to whoever owns the winning player. Joint bidders split cost and winnings equally.</p>
-  <div class="card" style="padding:4px 8px"><table><tr><th>#</th><th></th><th>Bidder</th><th>Net</th></tr>
-  ${board.map((b,i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(b[0])}</td><td class="n ${b[1]<0?"dn":"up"}">${money(b[1])}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No auction results yet.</td></tr>'}</table></div>`+
-  daily.map(d=>`<div class="card"><b>Round ${esc(d.round)}</b> · pot £${d.pot}<div class="cap">${d.done?"Winning player: "+esc(d.win.join(", ")):"Round not yet scored"}</div></div>`).join("");
+  return {days,B,total:days.reduce((t,d)=>t+d.pot,0)};
 }
-
+function viewAuction(){
+  const A=auc(),bs=Object.entries(A.B).sort((a,b)=>b[1].net-a[1].net),rs=A.days.map(d=>d.round);
+  return `<h2>Auction</h2><p class="note">The whole day's pot goes to the owner of the best-placed player bought that day. Joint bidders split cost and winnings equally.</p>
+  <div class="stats">${stat("£"+A.total.toFixed(0),"Total bets, all days")}${A.days.map(d=>stat("£"+d.pot.toFixed(0),"Round "+d.round+" pot")).join("")}</div>
+  <h2>Standings</h2><div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>#</th><th></th><th>Bidder</th>${rs.map(r=>`<th>R${r}</th>`).join("")}<th>Total</th></tr>
+  ${bs.map(([n,m],i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(n)}</td>${rs.map(r=>{const x=m.rounds[r];return `<td class="${x&&x.done?(x.net<0?"dn":"up"):""}">${!x?"–":x.done?fm(x.net):"…"}</td>`}).join("")}<td class="n ${m.net<0?"dn":"up"}">${fm(m.net)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No auction bids yet.</td></tr>'}</table></div>
+  <h2>Day by day</h2>`+A.days.map(d=>`<div class="card"><div class="grp"><b>Round ${esc(d.round)} · ${esc(d.course)}</b><b>Pot £${d.pot.toFixed(2)}</b></div>
+  ${d.lots.map(l=>`<div class="grp cap"><span>${esc(l.player)} <span>(${esc(l.bidders.join(" / "))})</span></span><span>£${l.price.toFixed(2)}${l.pts!=null?" · "+l.pts+" pts":""}</span></div>`).join("")}
+  <div style="margin-top:6px">${d.win?`<b class="up">Winner: ${esc(d.win.player)}</b> <span class="cap">owned by ${esc(d.win.bidders.join(" / "))} · £${(d.pot/d.win.bidders.length).toFixed(2)} each</span>`:`<span class="cap">Winner confirmed once every card is in.</span>`}</div></div>`).join("");
+}
 function viewMore(){return `<h2>All pages</h2><div class="tiles">${Object.keys(ICON).map(k=>`<a class="tile" href="#${k}"><span>${ICON[k]}</span>${VIEWS[k][0]}</a>`).join("")}</div>`}
 function viewFines(){
   const t={};D.Fines.forEach(f=>t[f.Player]=(t[f.Player]||0)+num(f.Amount));
@@ -255,13 +257,15 @@ let meName="";try{meName=localStorage.getItem("me")||""}catch(e){}
 function setMe(v){meName=v;try{localStorage.setItem("me",v)}catch(e){}draw()}
 const pass=f=>`<div class="bp"><div class="bp-top"><span>${esc(f.Direction)}</span><b>${esc(f.FlightNo)}</b></div><div class="bp-mid"><div><small>From</small><b>${esc(f.Airport)}</b></div><div style="text-align:right"><small>Departs</small><b>${esc(f.Departs)}</b></div></div><div class="bp-bot"><div><small>Seat</small><b>${esc(f.Seat||"–")}</b></div><div><small>Gate</small><b>${esc(f.Gate||"TBC")}</b></div><div><small>Booking ref</small><b>${esc(f.BookingRef||"–")}</b></div></div>${f.PassURL?`<a class="btn" href="${esc(f.PassURL)}" target="_blank" rel="noopener">Open boarding pass</a>`:`<p class="cap">Your boarding pass appears here once online check-in opens, 48 hours before.</p>`}</div>`;
 const myFlights=()=>D.Flights.filter(f=>f.Player===meName).map(pass).join("")||'<p class="empty">No flight details for you yet.</p>';
+function myAuction(){const m=auc().B[meName];if(!m)return `<h2>My auction</h2><p class="empty">No auction bids yet.</p>`;
+  return `<h2>My auction</h2><div class="card">${Object.keys(m.rounds).sort().map(r=>{const x=m.rounds[r];return `<div style="padding:6px 0;border-top:1px solid var(--line)"><b>Round ${r}</b> <span class="cap">${x.done?"":"(result pending)"}</span>${x.lots.map(l=>`<div class="grp"><span>${esc(l.player)}<div class="cap">£${l.share.toFixed(2)}${l.with.length?" · with "+l.with.map(esc).join(", "):""}</div></span></div>`).join("")}${x.done?`<div class="grp"><span class="cap">Won £${x.win.toFixed(2)}</span><b class="${x.net<0?"dn":"up"}">${fm(x.net)}</b></div>`:""}</div>`}).join("")}<div class="grp" style="border-top:2px solid var(--line);padding-top:6px"><b>Total bet £${m.bet.toFixed(2)}</b><b class="${m.net<0?"dn":"up"}">${fm(m.net)}</b></div></div>`}
 function viewFlights(){return `<h2>Flights</h2>${pickerH()}${meName?myFlights():'<p class="empty">Pick your name to see your flights.</p>'}`}
 function viewMe(c){
   const p=c.byName[meName],h=`<h2>My dashboard</h2>${pickerH()}`;if(!p)return h+'<p class="empty">Pick your name to see your flights and stats.</p>';
   const r=c.rows.find(x=>x.name===meName),fines=D.Fines.filter(f=>f.Player===meName).reduce((s,f)=>s+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===meName).length,ld=D.LongDrive.filter(x=>x.Player===meName&&/^y/i.test(x.Fairway)).length;
   return h+`<div class="card prof">${p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:`<div class="av">${esc(p.Name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div>`}<div><b style="font-size:20px">${esc(p.Name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${p.Room?" · Room "+esc(p.Room):""}</div></div></div>
   <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking")}${stat(r.total,"Points")}${stat("£"+fines,"Fines")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+(L.prizes().tot[meName]||0),"Winnings")}</div>
-  <h2>Rounds</h2><div class="card">${c.rounds.map((x,i)=>`<div class="grp"><span>Round ${x}</span><b>${r.rd[i]??"–"}</b></div>`).join("")}</div><h2>My flights</h2>${myFlights()}`;
+  <h2>Rounds</h2><div class="card">${c.rounds.map(x=>{const q=c.sc[meName]?.[x];return `<div class="grp"><span>Round ${x}<div class="cap">${q?`Front 9: ${q.f} · Back 9: ${q.b}`:"Not played yet"}</div></span><b class="num" style="font-size:26px">${q?q.t:"–"}</b></div>`}).join("")}</div>${myAuction()}<h2>My flights</h2>${myFlights()}`;
 }
 function viewStats(c){
   const rows=c.rows.map(r=>{const v=r.rd.filter(x=>x!=null);return {...r,n:v.length,avg:v.length?r.total/v.length:0,best:v.length?Math.max(...v):0,worst:v.length?Math.min(...v):0}}).filter(r=>r.n).sort((a,b)=>b.avg-a.avg);
