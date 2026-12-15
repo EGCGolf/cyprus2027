@@ -110,12 +110,14 @@ function quick(){
   return `<h2>Fine</h2><div class="card"><div class="row">${pl}<input id="fr" placeholder="Reason, e.g. Too drunk"><input id="fa" type="number" inputmode="decimal" placeholder="£"></div><button class="save" onclick="addFine()">Add fine</button></div>
   <h2>Nearest the Pin</h2><div class="card"><div class="row"><input id="nh" placeholder="Hole"><select id="np">${opts(players())}</select><input id="nd" placeholder="Distance e.g. 2.4m"></div><button class="save" onclick="addNtp()">Add winner</button></div>
   <h2>Longest Drive</h2><div class="card"><div class="row"><input id="lh" placeholder="Hole"><select id="lp">${opts(players())}</select><input id="ld" placeholder="Distance e.g. 287 yds"><select id="lf"><option value="Y">In fairway</option><option value="N">Missed fairway</option></select></div><button class="save" onclick="addLd()">Add winner</button></div>
+  <h2>Announcement</h2><div class="card"><div class="row"><input id="at" placeholder="Title"><input id="ax" placeholder="Message"></div><button class="save" onclick="addAnn()">Post announcement</button></div>
   <small>To correct or delete an entry, edit its row in the Sheet.</small>`;
 }
 async function add(tab,row,clear){if(await api(tab,"append",[row])){toast("Added");clear.forEach(i=>$(i).value="")}}
 function addFine(){const p=$("qp").value,r=$("fr").value,a=$("fa").value;if(!p||!r||!a)return toast("Player, reason and amount are needed",1);add("Fines",{Date:new Date().toISOString().slice(0,10),Round:round,Player:p,Reason:r,Amount:a},["fr","fa"])}
 function addNtp(){const p=$("np").value,h=$("nh").value,d=$("nd").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("NearestPin",{Round:round,Hole:h,Player:p,Distance:d},["nh","nd"])}
 function addLd(){const p=$("lp").value,h=$("lh").value,d=$("ld").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("LongDrive",{Round:round,Hole:h,Player:p,Distance:d,Fairway:$("lf").value},["lh","ld"])}
+function addAnn(){const a=$("at").value,x=$("ax").value;if(!a)return toast("Add a title",1);add("Announcements",{Date:new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}),Title:a,Text:x},["at","ax"])}
 $("key").value=localStorage.getItem("k")||"";
 if(!SHEET_ID)$("pane").innerHTML="<p class='cap'>SHEET_ID is not set in config.js.</p>";else load().then(show).catch(()=>$("pane").innerHTML="<p class='cap'>Could not load the Sheet.</p>");
 </script></body></html>

@@ -49,11 +49,36 @@ nav a.on{color:var(--sea);border-top-color:var(--sea)}
 .demo{background:#fff4d6;border:1px solid #e8cf80;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.board .num{animation:pop .5s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+
+:root{--navy:#0e2a47;--sun:#f08a4b;--sand:#f7f3ec}
+html,body{background:var(--sand)}
+header{position:sticky;top:0;z-index:5;align-items:center}header h1{font-size:24px}
+.live{display:flex;align-items:center;gap:6px;font:700 13px "Barlow Condensed",sans-serif;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px}
+.live i{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.3}}
+.card{border-radius:16px;box-shadow:0 1px 3px rgba(14,42,71,.06)}
+a.card{display:block;color:inherit;text-decoration:none}
+.hero{margin:-14px -14px 14px;padding:46px 18px 24px;color:#fff;background:linear-gradient(180deg,rgba(14,42,71,.25),rgba(14,42,71,.88)),url(hero.jpg) center/cover,linear-gradient(160deg,#f6a15a,#0e2a47 70%)}
+@media(min-width:760px){.hero{margin:0 0 14px;border-radius:16px}}
+.hero small{font:600 14px Barlow;letter-spacing:.06em;text-transform:uppercase;opacity:.9}.hero h2{font-size:46px;font-weight:800;line-height:1;margin:4px 0 8px}
+.pill{display:inline-block;background:var(--sun);color:#2a1300;font:700 16px "Barlow Condensed";padding:4px 14px;border-radius:20px;margin-top:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-decoration:none;color:var(--ink);font:700 18px "Barlow Condensed";display:flex;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.st b{font-size:28px;display:block;line-height:1}.st span{font-size:12px;color:var(--mute)}
+.prof{display:flex;gap:12px;align-items:center}.av,.prof img{width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 22px "Barlow Condensed"}
+.pick{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin-bottom:10px}
+.wx{display:flex;gap:6px;justify-content:space-between;text-align:center}.wd{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 2px}.wd div{font-size:24px}
+.bp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.bp-top{background:var(--navy);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font:700 18px "Barlow Condensed"}
+.bp-mid,.bp-bot{display:flex;justify-content:space-between;gap:10px;padding:12px 14px}.bp-mid{border-bottom:2px dashed var(--line)}.bp small{display:block;color:var(--mute);font-size:12px}.bp b{font:700 20px "Barlow Condensed"}.bp>p,.bp>a{margin:0 14px 12px}
+.btn{display:block;text-align:center;background:var(--sun);color:#2a1300;font:700 17px "Barlow Condensed";padding:10px;border-radius:12px;text-decoration:none}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:20}#lb img{max-width:96%;max-height:94%}
+.tl{border-left:3px solid var(--sun);padding-left:12px;margin-left:6px}.tl .card{position:relative}.tl .card:before{content:"";position:absolute;left:-21px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--sun)}
+.trophy{text-align:center}.trophy .e{font-size:36px}
+.bar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar2 i{display:block;height:100%}
 </style>
 </head>
 <body>
-<header><div><h1>CYPRUS 2027</h1><small>Highgate v Lodge</small></div><div id="cd"></div></header>
-<main id="app"><p class="empty">Loading…</p></main>
+<header><h1>Cyprus Golf Tour</h1><span class="live"><i></i>Live</span></header>
+<main id="app"><p class="empty">Loading…</p></main><div id="lb" onclick="this.style.display='none'"><img alt=""></div>
 <nav id="nav"></nav>
 <script src="config.js"></script>
 <script>
@@ -63,7 +88,7 @@ const REFRESH_SECONDS = 60;
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = v => parseFloat(v) || 0;
-const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive"];
+const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive","Announcements","Flights","Hotel","Transport","Courses","Photos","Highlights","Awards"];
 let D = {};
 
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -80,6 +105,7 @@ async function load(){
     if(!res.ok)throw 0;out[t]=csv(await res.text())}catch(e){out[t]=[]}
   }));
   if(!out.Players.length)throw new Error("Players tab is empty or not shared");
+  TABS.forEach(t=>out[t]=out[t]||[]);
   out.cfg=Object.fromEntries(out.Config.map(r=>[r.Key,r.Value]));
   D=out;
 }
@@ -115,7 +141,7 @@ function scoreboard(c){
   return `<div class="board"><div class="hg"><span>Highgate</span><div class="num">${c.H}</div></div>
   <div class="lg"><span>Lodge</span><div class="num">${c.L}</div></div></div>
   <div class="bar" role="img" aria-label="Team points"><i style="width:${hp}%;background:var(--pea)"></i><i style="flex:1"></i><i style="width:${lp}%;background:var(--navy)"></i></div>
-  <p class="cap" style="margin-top:4px">${w} points wins the cup · ${c.avail-c.H-c.L} still to play for</p>`;
+  <p class="cap" style="margin-top:4px">${Math.floor(w)+1} to win · ${c.avail-c.H-c.L} points still to play${(D.Rounds.some(r=>num(r.PointsPerWin)>1))?" · Final round counts double":""}</p>`;
 }
 
 function tees(round){
@@ -127,12 +153,35 @@ function tees(round){
 }
 let c0;
 
+const fd=(x,l)=>{const d=new Date(x+"T12:00");return isNaN(d)?x:d.toLocaleDateString("en-GB",l?{weekday:"long",day:"numeric",month:"long"}:{weekday:"short",day:"numeric",month:"short"})};
+const pic=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/.exec(u||"");return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`:u};
+const ICON={board:"🏆",cup:"🏅",pairs:"⛳",me:"👤",stats:"📊",format:"📋",courses:"🗺️",pin:"🎯",bombers:"💣",auction:"💷",fines:"🚨",awards:"🥇",flights:"✈️",hotel:"🏨",transport:"🚌",media:"📷",highlights:"📰"};
+const stat=(v,l)=>`<div class="st"><b class="num">${v}</b><span>${l}</span></div>`;
+let wxHtml="",wxAt=0;
+async function weather(){
+  if(Date.now()-wxAt<18e5)return;wxAt=Date.now();
+  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${D.cfg.Lat||34.72}&longitude=${D.cfg.Lng||32.5}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`)).json();
+    const ic=c=>c<2?"☀️":c<4?"⛅":c<50?"🌫️":c<70?"🌧️":c<80?"❄️":c<95?"🌦️":"⛈️";
+    wxHtml=j.daily.time.map((t,i)=>`<div class="wd"><small>${fd(t).split(" ")[0]}</small><div>${ic(j.daily.weathercode[i])}</div><b>${Math.round(j.daily.temperature_2m_max[i])}°</b><br><small>${Math.round(j.daily.temperature_2m_min[i])}°</small></div>`).join("")}
+  catch(e){wxHtml="<span class='cap'>Weather unavailable right now.</span>";wxAt=0}
+  const el=document.getElementById("wx");if(el)el.innerHTML=wxHtml}
+function photoGrid(list){return list.map(x=>`<img src="${esc(pic(x.URL))}" data-f="${esc(pic(x.URL))}" alt="${esc(x.Caption)}" loading="lazy" onclick="openImg(this.dataset.f)">`).join("")}
+function openImg(u){const l=document.getElementById("lb");l.querySelector("img").src=u;l.style.display="flex"}
 function viewHome(c){
   const next=D.Rounds.find(r=>!D.Scores.some(s=>s.Round==r.Round))||D.Rounds[D.Rounds.length-1];
   const lead=[...c.rows].filter(r=>r.total>0).sort((a,b)=>a.pos-b.pos)[0];
-  return `${scoreboard(c)}
-  <h2>Individual leader</h2><div class="card">${lead?`${teamDot(lead.team)}<b>${esc(lead.name)}</b> <span class="num" style="font-size:24px;float:right">${lead.total} pts</span><div class="cap">After round ${c.latest}</div>`:`<span class="empty">Scores arrive after round 1.</span>`}</div>
-  <h2>Next up: ${esc(next.Course)}</h2><p class="cap">Round ${esc(next.Round)} · ${esc(next.Format)} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}`;
+  const dep=D.cfg.Departure||"2027-04-14",days=Math.ceil((new Date(dep+"T00:00")-new Date())/864e5),now=new Date();
+  const nd=D.Transport.map(t=>({...t,at:new Date(t.Date+"T"+(t.Time||"00:00"))})).filter(t=>t.at>=now).sort((a,b)=>a.at-b.at)[0];
+  const ann=[...D.Announcements].reverse().slice(0,3),ph=[...D.Photos].reverse().slice(0,6);
+  return `<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h2>Cyprus Golf Tour</h2><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>
+  <a class="card" href="#cup">${scoreboard(c)}</a>
+  <h2>Individual leader</h2><a class="card" href="#board">${lead?`${teamDot(lead.team)}<b>${esc(lead.name)}</b> <span class="num" style="font-size:26px;float:right">${lead.total} pts</span><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div>`:`<span class="empty">Scores arrive after round 1.</span>`}</a>
+  <h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}
+  <h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.Type)} · ${esc(nd.Time)}</b> <span class="cap">${fd(nd.Date)}</span><div class="cap">${esc(nd.Pickup)}${nd.Destination?" → "+esc(nd.Destination):""}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>
+  <h2>Weather</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>
+  <h2>Latest photos</h2>${ph.length?`<div class="photos">${photoGrid(ph)}</div>`:`<p class="empty">No photos yet. They'll appear here as soon as the first one is added.</p>`}
+  <h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b><div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}
+  <h2>Explore</h2><div class="tiles">${Object.keys(ICON).map(k=>`<a class="tile" href="#${k}"><span>${ICON[k]}</span>${VIEWS[k][0]}</a>`).join("")}</div>`;
 }
 
 let lbSort="total", lbTeam="";
@@ -189,7 +238,7 @@ function viewAuction(c){
   daily.map(d=>`<div class="card"><b>Round ${esc(d.round)}</b> · pot £${d.pot}<div class="cap">${d.done?"Winning player: "+esc(d.win.join(", ")):"Round not yet scored"}</div></div>`).join("");
 }
 
-function viewMore(){return `<h2>More</h2><div class="card"><a href="#fines"><b>Wall of Shame</b></a><div class="cap">Fines and running totals</div></div><div class="card"><a href="#comps"><b>Nearest the Pin and Bombers</b></a><div class="cap">Closest to the hole and longest fairway drives</div></div>`}
+function viewMore(){return `<h2>All pages</h2><div class="tiles">${Object.keys(ICON).map(k=>`<a class="tile" href="#${k}"><span>${ICON[k]}</span>${VIEWS[k][0]}</a>`).join("")}</div>`}
 function viewFines(){
   const t={};D.Fines.forEach(f=>t[f.Player]=(t[f.Player]||0)+num(f.Amount));
   const b=Object.entries(t).sort((a,b)=>b[1]-a[1]),tot=b.reduce((s,x)=>s+x[1],0);
@@ -202,18 +251,68 @@ function viewComps(){
   const list=(rows,unit)=>rows.map(r=>`<div class="card grp"><div><b>${esc(r.Player)}</b><div class="cap">Round ${esc(r.Round)} · Hole ${esc(r.Hole)}</div></div><b class="num" style="font-size:22px">${esc(r.Distance)}${unit}</b></div>`).join("")||'<p class="empty">Nothing recorded yet.</p>';
   const tbl=r=>`<div class="card" style="padding:4px 8px"><table>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td>${esc(x[0])}</td><td class="n">${x[1]}</td></tr>`).join("")||'<tr><td class="empty">No wins yet.</td></tr>'}</table></div>`;
   return `<h2>Nearest the Pin</h2>${tbl(rank(D.NearestPin))}${list(D.NearestPin,"")}
-  <h2>Bombers (longest drive, fairway only)</h2>${best?`<p class="note">Drive of the week: ${esc(best.Player)}, ${esc(best.Distance)}</p>`:""}${tbl(rank(ld))}${list(ld,"")}
+  <!--B--><h2>Bombers (longest drive, fairway only)</h2>${best?`<p class="note">Drive of the week: ${esc(best.Player)}, ${esc(best.Distance)}</p>`:""}${tbl(rank(ld))}${list(ld,"")}
   <p class="note">Distances show exactly as entered by the admin. Drives that missed the fairway do not count.</p>`;
 }
+
+const pickerH=()=>`<select class="pick" onchange="setMe(this.value)"><option value="">Choose your name</option>${D.Players.map(p=>`<option${p.Name===meName?" selected":""}>${esc(p.Name)}</option>`).join("")}</select>`;
+let meName="";try{meName=localStorage.getItem("me")||""}catch(e){}
+function setMe(v){meName=v;try{localStorage.setItem("me",v)}catch(e){}draw()}
+const pass=f=>`<div class="bp"><div class="bp-top"><span>${esc(f.Direction)}</span><b>${esc(f.FlightNo)}</b></div><div class="bp-mid"><div><small>From</small><b>${esc(f.Airport)}</b></div><div style="text-align:right"><small>Departs</small><b>${esc(f.Departs)}</b></div></div><div class="bp-bot"><div><small>Seat</small><b>${esc(f.Seat||"–")}</b></div><div><small>Gate</small><b>${esc(f.Gate||"TBC")}</b></div><div><small>Booking ref</small><b>${esc(f.BookingRef||"–")}</b></div></div>${f.PassURL?`<a class="btn" href="${esc(f.PassURL)}" target="_blank" rel="noopener">Open boarding pass</a>`:`<p class="cap">Your boarding pass appears here once online check-in opens, 48 hours before.</p>`}</div>`;
+const myFlights=()=>D.Flights.filter(f=>f.Player===meName).map(pass).join("")||'<p class="empty">No flight details for you yet.</p>';
+function viewFlights(){return `<h2>Flights</h2>${pickerH()}${meName?myFlights():'<p class="empty">Pick your name to see your flights.</p>'}`}
+function viewMe(c){
+  const p=c.byName[meName],h=`<h2>My dashboard</h2>${pickerH()}`;if(!p)return h+'<p class="empty">Pick your name to see your flights and stats.</p>';
+  const r=c.rows.find(x=>x.name===meName),fines=D.Fines.filter(f=>f.Player===meName).reduce((s,f)=>s+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===meName).length,ld=D.LongDrive.filter(x=>x.Player===meName&&/^y/i.test(x.Fairway)).length;
+  return h+`<div class="card prof">${p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:`<div class="av">${esc(p.Name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div>`}<div><b style="font-size:20px">${esc(p.Name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${p.Room?" · Room "+esc(p.Room):""}</div></div></div>
+  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking")}${stat(r.total,"Points")}${stat("£"+fines,"Fines")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat(r.today??"–","Latest round")}</div>
+  <h2>Rounds</h2><div class="card">${c.rounds.map((x,i)=>`<div class="grp"><span>Round ${x}</span><b>${r.rd[i]??"–"}</b></div>`).join("")}</div><h2>My flights</h2>${myFlights()}`;
+}
+function viewStats(c){
+  const rows=c.rows.map(r=>{const v=r.rd.filter(x=>x!=null);return {...r,n:v.length,avg:v.length?r.total/v.length:0,best:v.length?Math.max(...v):0,worst:v.length?Math.min(...v):0}}).filter(r=>r.n).sort((a,b)=>b.avg-a.avg);
+  const ta=t=>{const x=rows.filter(r=>r.team===t);return x.length?x.reduce((s,r)=>s+r.avg,0)/x.length:0},mx=Math.max(ta("Highgate"),ta("Lodge"),1);
+  return `<h2>Team averages</h2><div class="card">${["Highgate","Lodge"].map(t=>`<b>${t}</b> <span class="cap">${ta(t).toFixed(1)} pts per round</span><div class="bar2"><i style="width:${ta(t)/mx*100}%;background:${t==="Highgate"?"var(--pea)":"var(--navy)"}"></i></div>`).join("")}</div>
+  <h2>Player stats</h2><div class="card" style="padding:4px 8px"><table><tr><th></th><th></th><th>Player</th><th>Avg</th><th>Best</th><th>Worst</th></tr>${rows.map(r=>`<tr><td></td><td></td><td>${teamDot(r.team)}${esc(r.name)}</td><td class="n">${r.avg.toFixed(1)}</td><td>${r.best}</td><td>${r.worst}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">Stats appear after round 1.</td></tr>'}</table></div>`;
+}
+function viewFormat(){
+  return `<h2>Format & prizes</h2><div class="card"><b>Team competition</b><p>Highgate v Lodge. Rounds 1 to 3 have 5 points each, played in pairs. Round 4 is 10 v 10 singles stableford matchplay worth 2 points a win, 20 in all. 35 points in total and 18 wins the cup.</p><p class="cap">Each winning team member gets £20, paid by the losing captain.</p></div>
+  ${D.Rounds.map(r=>`<div class="card"><b>Round ${esc(r.Round)} · ${esc(r.Course)}</b>${r.Date?` <span class="cap">${fd(r.Date)}</span>`:""}<div class="cap">${esc(r.Format)} · first tee ${esc(r.FirstTee)}</div></div>`).join("")}
+  <div class="card"><b>Daily singles prizes</b><div class="cap">Front 9 £5 · Back 9 £5 · 1st £25 · 2nd £20 · 3rd £15 · 4th £10 · 5th £5. Rounds 1 to 3 pairs: winners £20 each, runners up £10 each.</div></div>
+  <div class="card"><b>Overall singles (4 days combined)</b><div class="cap">1st £50 · 2nd £45 · 3rd £40 · 4th £35 · 5th £30 · 6th £25 · 7th £20 · 8th £15 · 9th £10 · 10th £5 · last place £5</div></div>
+  <div class="card"><b>Money</b><div class="cap">Competition fee £50 per player covers all prizes. Bring cash for the auction evening (£25 recommended) and the lost balls guess (£2 a go). Ties are decided on countback.</div></div>`;
+}
+function viewCourses(c){
+  return `<h2>Courses</h2>`+(D.Courses.length?D.Courses:D.Rounds.map(r=>({Course:r.Course}))).map(k=>{const r=D.Rounds.find(x=>x.Course===k.Course);
+    return `<div class="card">${k.Image?`<img src="${esc(pic(k.Image))}" alt="" style="width:100%;border-radius:10px;margin-bottom:8px">`:""}<b style="font-size:20px">${esc(k.Course)}</b>${r?` <span class="cap">Round ${esc(r.Round)}${r.Date?" · "+fd(r.Date):""} · first tee ${esc(r.FirstTee)}</span>`:""}<div class="cap">${[k.Par&&"Par "+k.Par,k.Yards&&k.Yards+" yds",k.Tees].filter(Boolean).map(esc).join(" · ")}</div>${k.Notes?`<p>${esc(k.Notes)}</p>`:""}${k.MapURL?`<a class="btn" href="${esc(k.MapURL)}" target="_blank" rel="noopener">Course map</a>`:""}</div>`}).join("");
+}
+function viewHotel(){
+  return `<h2>Hotel</h2>`+(D.Hotel.map(h=>`<div class="card"><b style="font-size:20px">${esc(h.Name)}</b><div>${esc(h.Address)}</div>${h.Phone?`<div><a href="tel:${esc(h.Phone.replace(/\s/g,""))}">${esc(h.Phone)}</a></div>`:""}${h.Facilities?`<p class="cap">${esc(h.Facilities)}</p>`:""}${h.MapURL?`<a class="btn" href="${esc(h.MapURL)}" target="_blank" rel="noopener">Open in Maps</a>`:""}</div>`).join("")||'<p class="empty">Hotel details coming soon.</p>')+`<div class="card"><b>Emergency</b><div>Cyprus emergency services: <a href="tel:112">112</a></div>${D.cfg.EmergencyContact?`<div>Tour contact: ${esc(D.cfg.EmergencyContact)}</div>`:""}</div>`;
+}
+function viewTransport(){
+  const g={};D.Transport.forEach(t=>(g[t.Date]??=[]).push(t));
+  return `<h2>Transport & itinerary</h2>`+(Object.keys(g).sort().map(d=>`<h3 style="font-size:19px;margin:12px 0 6px">${fd(d,1)}</h3>`+g[d].sort((a,b)=>a.Time>b.Time?1:-1).map(t=>`<div class="card grp"><div><b>${esc(t.Type)}</b><div class="cap">${esc(t.Pickup)}${t.Destination?" → "+esc(t.Destination):""}${t.Notes?" · "+esc(t.Notes):""}</div></div><b class="num" style="font-size:22px;color:var(--sea)">${esc(t.Time)}</b></div>`).join("")).join("")||'<p class="empty">Schedule coming soon.</p>');
+}
+let phG="All";
+function viewMedia(){
+  const G=["All","Travel Day","Round 1","Round 2","Round 3","Round 4","Awards Night","Team Photos","General"];
+  const list=D.Photos.filter(x=>phG==="All"||x.Gallery===phG).reverse();
+  return `<h2>Photos</h2><div class="tabs">${G.map(g=>`<button class="${g===phG?"on":""}" onclick="phG='${g}';draw()">${g}</button>`).join("")}</div>${list.length?`<div class="photos">${photoGrid(list)}</div>`:'<p class="empty">No photos here yet.</p>'}<p class="note">Tap a photo to view it full screen.</p>`;
+}
+function viewHighlights(){
+  return `<h2>Highlights</h2><div class="tl">${[...D.Highlights].reverse().map(h=>`<div class="card"><b>${esc(h.Title)}</b> <span class="cap">${esc(h.Date)}</span><p>${esc(h.Text)}</p></div>`).join("")||'<p class="empty">The stories start once the golf does.</p>'}</div>`;
+}
+function viewAwards(){
+  return `<h2>Trophy cabinet</h2><div class="tiles">${D.Awards.map(a=>`<div class="card trophy"><div class="e">🏆</div><b>${esc(a.Award)}</b><div>${esc(a.Player)||"<span class='cap'>To be awarded</span>"}</div><div class="cap">${esc(a.Notes)}</div></div>`).join("")||'<p class="empty">Awards are announced on the final night.</p>'}</div>`;
+}
+const viewPin=()=>viewComps().split("<!--B-->")[0],viewBombers=()=>viewComps().split("<!--B-->")[1];
 /* ===== shell ===== */
-const VIEWS={home:["Home",viewHome],board:["Scores",viewBoard],cup:["Cup",viewCup],pairs:["Tees",viewPairings],auction:["Auction",viewAuction],more:["More",viewMore],fines:["Wall of Shame",viewFines],comps:["Comps",viewComps]};
-const NAV=["home","board","cup","pairs","auction","more"];
+const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights]};
+const NAV=["home","board","cup","me","more"];
 function draw(){
   c0=calc();const k=(location.hash||"#home").slice(1);const v=VIEWS[k]||VIEWS.home;
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
-  document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(["fines","comps"].includes(k)&&id==="more"))?"on":""}">${VIEWS[id][0]}</a>`).join("");
-  const dep=new Date(D.cfg.Departure),d=Math.ceil((dep-new Date())/864e5);
-  document.getElementById("cd").innerHTML=d>0?`<b>${d}</b><small>days to go</small>`:`<b>LIVE</b><small>on tour</small>`;
+  document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(id==="more"&&!NAV.includes(VIEWS[k]?k:"home")))?"on":""}">${VIEWS[id][0].split(" ")[0]==="Ryder"?"Cup":VIEWS[id][0].split(" ")[0]==="My"?"Me":VIEWS[id][0]}</a>`).join("");
+  if(k==="home")weather();
 }
 async function refresh(){try{await load();draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
 addEventListener("hashchange",()=>{draw();scrollTo(0,0)});
@@ -236,7 +335,7 @@ function demo(){
       Matches.push({Round:""+r,Highgate:a.join(" & "),Lodge:b.join(" & "),Result:res})}}
     if(r===4)for(let i=0;i<10;i++)Matches.push({Round:"4",Highgate:H[i],Lodge:L[i],Result:""});});
   const Auction=[{Round:"1",Player:H[2],Price:"60",Bidders:"Tony Jacques"},{Round:"1",Player:L[3],Price:"45",Bidders:"Ash Cooper / Lee Wells"},{Round:"1",Player:H[6],Price:"35",Bidders:"Mark Taylor"},{Round:"2",Player:L[1],Price:"50",Bidders:"Ian Stretton"},{Round:"2",Player:H[8],Price:"40",Bidders:"Geoff Kettle / Ben Jennings / Phil Townsend"}];
-  return {cfg:{Departure:"2027-04-12"},Players,Rounds,Scores,Pairings,Matches,Auction,Fines:[{Date:"",Round:"1",Player:H[3],Reason:"Not on time",Amount:"5"}],NearestPin:[{Round:"1",Hole:"7",Player:L[4],Distance:"2.4m"}],LongDrive:[{Round:"1",Hole:"12",Player:H[6],Distance:"287 yds",Fairway:"Y"}]};
+  return {cfg:{Departure:"2027-04-14"},Players,Rounds,Scores,Pairings,Matches,Auction,Announcements:[{Date:"14 Dec",Title:"Website is live",Text:"Pick your name on My dashboard to see your flights and stats."}],Transport:[{Date:"2027-04-14",Time:"04:30",Type:"Coach to airport",Pickup:"Highgate Golf Club",Destination:"Airport",Notes:""}],Courses:[],Flights:[],Hotel:[],Photos:[],Highlights:[],Awards:[{Award:"Player of the Trip",Player:"",Notes:""}],Fines:[{Date:"",Round:"1",Player:H[3],Reason:"Not on time",Amount:"5"}],NearestPin:[{Round:"1",Hole:"7",Player:L[4],Distance:"2.4m"}],LongDrive:[{Round:"1",Hole:"12",Player:H[6],Distance:"287 yds",Fairway:"Y"}]};
 }
 </script>
 </body>
