@@ -210,6 +210,14 @@ a.card.lead-card{display:flex}
 th[onclick]{cursor:pointer;user-select:none}tr:first-child>th.on{color:var(--gold)}.pn{font-weight:600}.fl{color:var(--mute)}td.up,td.fl{font-weight:700}
 .rd{display:none}@media(min-width:560px){.rd{display:table-cell}}
 tr:first-child>th{letter-spacing:.06em;padding:9px 4px;white-space:nowrap}th:last-child,td:last-child{padding-right:12px}td{padding-left:3px;padding-right:3px}td:first-child{padding-left:14px}
+.hb{display:grid;grid-template-columns:132px 1fr 40px;gap:8px;align-items:center;padding:5px 12px;font-size:14px}.pbody>.hb{margin:0}
+.hb .hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.hb .hl a{color:inherit;text-decoration:none}
+.ht{height:12px;background:var(--sec);border-radius:6px;overflow:hidden}.ht i{display:block;height:100%;border-radius:6px;min-width:2px}.ht i.H{background:var(--highgate)}.ht i.L{background:var(--navy)}
+.hb b{font:700 18px "Barlow Condensed",sans-serif;text-align:right}
+a.pn{color:inherit;text-decoration:none}a.tx-H,a.tx-L{text-decoration:none}
+.cimg{width:100%;border-radius:14px;margin-bottom:12px;display:block}
+.chip{font:700 14px "Barlow Condensed",sans-serif;padding:3px 12px;border-radius:12px;background:var(--sec);align-self:center}.chip.w{background:#d9f0e0;color:#1b8a3a}.chip.l{background:#f8dcd9;color:#c0392b}
+.prof .tm.t-L{background:#fff;box-shadow:none}
 </style>
 </head>
 <body>
@@ -284,9 +292,9 @@ function tees(round){
   const g={};D.Pairings.filter(p=>p.Round==round).forEach(p=>{(g[p.Group]??={t:p.TeeTime,p:[]}).p.push(p.Player)});
   const ks=Object.keys(g).sort((a,b)=>a-b);
   if(!ks.length)return `<p class="empty">Pairings not set yet. Check back after the evening meeting.</p>`;
-  return `<div class="tees">${ks.map(k=>`<div class="tee"><b>${esc(g[k].t)}</b><div>${g[k].p.map(n=>`<span class="tx-${(c0.byName[n]?.Team||"?")[0]}">${esc(n)}</span>`).join(" · ")}</div></div>`).join("")}</div>`;
+  return `<div class="tees">${ks.map(k=>`<div class="tee"><b>${esc(g[k].t)}</b><div>${g[k].p.map(n=>`<a class="tx-${(c0.byName[n]?.Team||"?")[0]}" href="#player/${encodeURIComponent(n)}">${esc(n)}</a>`).join(" · ")}</div></div>`).join("")}</div>`;
 }
-let c0;
+let c0,routeArg="";
 
 const fd=(x,l)=>{const d=new Date(x+"T12:00");return isNaN(d)?x:d.toLocaleDateString("en-GB",l?{weekday:"long",day:"numeric",month:"long"}:{weekday:"short",day:"numeric",month:"short"})};
 const pic=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/.exec(u||"");return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`:u};
@@ -345,7 +353,7 @@ function viewBoard(c){
   const th=(k,l,cl)=>`<th class="${cl||""}${lbSort===k?" on":""}" onclick="lbS('${k}')">${l}${lbSort===k?(lbDir>0?" ▲":" ▼"):""}</th>`;
   const seg=(items,cur,fn)=>`<div class="tabs">${items.map(([v,l])=>`<button class="${v===cur?"on":""}" onclick="${fn}('${v}')">${l}</button>`).join("")}</div>`;
   const head=`<tr>${th("pos","Pos")}<th></th>${th("name","Player")}${all?c.rounds.map((r,i)=>th("r"+i,"R"+r,"rd")).join(""):th("f","F9")+th("b","B9")}${th("total","Total")}${th("prize","Prize")}</tr>`;
-  const body=rows.map(r=>`<tr class="${r.pos===1&&r.total?"lead":""}"><td class="n">${r.pos}</td><td>${avt(r.name,"sm")}</td><td><span class="pn">${esc(r.name)}</span>${all&&r.move?" "+mv(r.move):""}</td>${all?r.rd.map(v=>`<td class="rd">${v??"–"}</td>`).join(""):`<td>${r.f}</td><td>${r.b}</td>`}<td class="n">${r.total}</td><td class="${r.prize?"up":"fl"}">${r.prize?"£"+r.prize:"–"}</td></tr>`).join("");
+  const body=rows.map(r=>`<tr class="${r.pos===1&&r.total?"lead":""}"><td class="n">${r.pos}</td><td>${avt(r.name,"sm")}</td><td>${pLink(r.name,"pn")}${all&&r.move?" "+mv(r.move):""}</td>${all?r.rd.map(v=>`<td class="rd">${v??"–"}</td>`).join(""):`<td>${r.f}</td><td>${r.b}</td>`}<td class="n">${r.total}</td><td class="${r.prize?"up":"fl"}">${r.prize?"£"+r.prize:"–"}</td></tr>`).join("");
   return `<h2>Leaderboard</h2>
   ${seg([["all","Overall"],...c.rounds.map(r=>[r,"R"+r])],lbRound,"lbR")}${seg([["","Everyone"],["Highgate","Highgate"],["Lodge","Lodge"]],lbTeam,"lbT")}
   <div class="card" style="padding:4px 8px"><table>${head}${body||'<tr><td colspan="7" class="empty">No scores for this round yet.</td></tr>'}</table></div>
@@ -354,7 +362,7 @@ function viewBoard(c){
 function prizes(c,only){return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)&&(!only||r==only)).map(r=>{const d=L.dayRank(r),f=L.best(r,"f","fo"),b=L.best(r,"b","bo"),w=d[0],nt=x=>x.open?" · tie, countback pending":x.tie?" · won on countback":"";
  return `<div class="card"><b>Round ${r}</b><div class="cap">Winner: ${esc(w.name)} (${w.t})<br>Front 9: ${esc(f.name)} (${f.val})${nt(f)}<br>Back 9: ${esc(b.name)} (${b.val})${nt(b)}</div></div>`}).join("")}
 function viewCup(c){
-  return `<h2>Ryder Cup</h2>${scoreboard(c)}`+D.Rounds.map(r=>{
+  return `<h2>Ryder Cup</h2>${scoreboard(c)}${cupTables()}`+D.Rounds.map(r=>{
     const ms=D.Matches.filter(m=>m.Round==r.Round);
     return `<h2>Round ${esc(r.Round)} · ${esc(r.Course)}</h2><p class="cap">${esc(r.Format)} · ${c.ppw[r.Round]} pt${c.ppw[r.Round]>1?"s":""} per win</p>
     <div class="card">${ms.map(m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");
@@ -422,18 +430,55 @@ const myFlights=()=>D.Flights.filter(f=>f.Player===meName).map(pass).join("")||'
 function myAuction(){const m=auc().B[meName];if(!m)return `<h2>My auction</h2><p class="empty">No auction bids yet.</p>`;
   return `<h2>My auction</h2><div class="card">${Object.keys(m.rounds).sort().map(r=>{const x=m.rounds[r];return `<div style="padding:6px 0;border-top:1px solid var(--line)"><b>Round ${r}</b> <span class="cap">${x.done?"":"(result pending)"}</span>${x.lots.map(l=>`<div class="grp"><span>${esc(l.player)}<div class="cap"><span class="dn">£${l.share.toFixed(2)}</span>${l.with.length?" · with "+l.with.map(esc).join(", "):""}</div></span></div>`).join("")}${x.done?`<div class="grp"><span class="cap">Won <span class="up">£${x.win.toFixed(2)}</span></span><b class="${x.net<0?"dn":"up"}">${fm(x.net)}</b></div>`:""}</div>`}).join("")}<div class="grp" style="border-top:2px solid var(--line);padding-top:6px"><b class="dn">Total bet £${m.bet.toFixed(2)}</b><b class="${m.net<0?"dn":"up"}">${fm(m.net)}</b></div></div>`}
 function viewFlights(){return `<h2>Flights</h2>${pickerH()}${meName?myFlights():'<p class="empty">Pick your name to see your flights.</p>'}`}
-function viewMe(c){
-  const p=c.byName[meName],h=`<h2>My dashboard</h2>${pickerH()}`;if(!p)return h+'<p class="empty">Pick your name to see your flights and stats.</p>';
-  const r=c.rows.find(x=>x.name===meName),fines=D.Fines.filter(f=>f.Player===meName).reduce((s,f)=>s+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===meName).length,ld=D.LongDrive.filter(x=>x.Player===meName&&/^y/i.test(x.Fairway)).length;
-  return h+`<div class="card prof">${avt(p.Name,"lg")}<div><b style="font-size:20px">${esc(p.Name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${p.Room?" · Room "+esc(p.Room):""}</div></div></div>
-  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+(L.prizes().tot[meName]||0),"Winnings",(L.prizes().tot[meName]||0)?"up":"")}</div>
-  <h2>Rounds</h2><div class="card">${c.rounds.map(x=>{const q=c.sc[meName]?.[x];return `<div class="grp"><span>Round ${x}<div class="cap">${q?`Front 9: ${q.f} · Back 9: ${q.b}`:"Not played yet"}</div></span><b class="num" style="font-size:26px">${q?q.t:"–"}</b></div>`}).join("")}</div>${myAuction()}<h2>My flights</h2>${myFlights()}`;
+function viewMe(c){return `<h2>My dashboard</h2>${pickerH()}`+(c.byName[meName]?playerPage(c,meName,true):'<p class="empty">Pick your name to see your flights and stats.</p>')}
+function viewPlayer(c){return playerPage(c,routeArg,false)}
+function playerPage(c,name,own){
+  const p=c.byName[name];if(!p)return `<p class="empty">Player not found.</p>`;
+  const r=c.rows.find(x=>x.name===name),sc=c.sc[name]||{},vals=c.rounds.map(x=>sc[x]?.t).filter(v=>v!=null),has=vals.length>0;
+  const M=matchStats().pl[name]||{w:0,d:0,l:0},A=auc().B[name],net=A?A.net:0,win=L.prizes().tot[name]||0;
+  const fines=D.Fines.filter(f=>f.Player===name).reduce((t,f)=>t+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===name).length,ld=D.LongDrive.filter(x=>x.Player===name&&/^y/i.test(x.Fairway)).length,bought=D.Auction.filter(a=>a.Player===name).length;
+  const mx=Math.max(40,...D.Scores.map(x=>num(x.StablefordF9)+num(x.StablefordB9))),mine=D.Matches.filter(m=>m.Highgate.split(" & ").includes(name)||m.Lodge.split(" & ").includes(name));
+  return `<div class="card prof">${avt(name,"lg")}<div><b style="font-size:20px">${esc(name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${own&&p.Room?" · Room "+esc(p.Room):""}</div></div></div>
+  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat(has?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–","Average")}${stat(has?Math.max(...vals):"–","Best round")}${stat(has?Math.min(...vals):"–","Worst round")}${stat(`${M.w}-${M.d}-${M.l}`,"Cup record")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat("£"+win,"Winnings",win?"up":"")}${stat(A?fm(net):"–","Auction",A?(net<0?"dn":"up"):"")}${stat(bought,"Bought")}</div>
+  <h2>Points by round</h2>${c.rounds.map(x=>{const q=sc[x];return `<div class="hb"><span class="hl">R${x}${q?` · ${q.f}/${q.b}`:""}</span><div class="ht"><i class="${p.Team[0]}" style="width:${q?q.t/mx*100:0}%"></i></div><b>${q?q.t:"–"}</b></div>`}).join("")}
+  ${mine.length?`<h2>Ryder Cup matches</h2>${mine.map(m=>{const h=m.Highgate.split(" & ").includes(name),res=!m.Result?"":m.Result==="H"?(h?"w":"l"):m.Result==="L"?(h?"l":"w"):"d";return `<div class="card grp"><div><span style="font-weight:700">Round ${esc(m.Round)}</span><div class="cap">v ${esc(h?m.Lodge:m.Highgate)}</div></div><span class="chip ${res}">${{w:"Won",l:"Lost",d:"Halved"}[res]||"To play"}</span></div>`}).join("")}`:""}
+  ${own?`${myAuction()}<h2>My flights</h2>${myFlights()}`:""}`;
+}
+function viewCourse(c){
+  const R=D.Rounds.find(x=>x.Round==routeArg);if(!R)return `<p class="empty">Round not found.</p>`;
+  const K=D.Courses.find(x=>x.Course===R.Course)||{},rank=L.dayRank(R.Round).slice(0,10),ms=D.Matches.filter(m=>m.Round==R.Round);
+  const mrow=m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(m.Highgate)}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(m.Lodge)}</div></div>`};
+  return `${K.Image?`<img class="cimg" src="${esc(pic(K.Image))}" alt="">`:""}
+  <div class="stats">${stat(K.Par||"–","Par")}${stat(K.Yards||"–","Yards")}${stat(esc(R.FirstTee),"First tee")}</div>
+  <div class="card"><b>${esc(RULE[R.Round]||R.Format)}</b><div class="cap">${[R.Date&&fd(R.Date,1),K.Tees].filter(Boolean).map(esc).join(" · ")}</div>${K.Notes?`<p>${esc(K.Notes)}</p>`:""}${K.MapURL?`<a class="btn" href="${esc(K.MapURL)}" target="_blank" rel="noopener">Course map</a>`:""}</div>
+  <h2>Daily results</h2>${rank.length?`<div class="card" style="padding:4px 8px"><table><tr><th>Pos</th><th></th><th>Player</th><th>F9</th><th>B9</th><th>Total</th></tr>${rank.map(x=>`<tr><td class="n">${x.pos}</td><td>${avt(x.name,"sm")}</td><td>${pLink(x.name,"pn")}</td><td>${x.f}</td><td>${x.b}</td><td class="n">${x.t}</td></tr>`).join("")}</table></div>`:`<p class="empty">Results appear once the round is played.</p>`}
+  <h2>Team matches</h2>${ms.length?`<div class="card">${ms.map(mrow).join("")}</div>`:`<p class="empty">Matches not set yet.</p>`}
+  <div class="tabs">${D.Rounds.map(x=>`<button class="${x.Round===R.Round?"on":""}" onclick="location.hash='#course/${esc(x.Round)}'">R${esc(x.Round)}</button>`).join("")}</div>`;
+}
+const pLink=(n,cls)=>`<a class="${cls||"pn"}" href="#player/${encodeURIComponent(n)}">${esc(n)}</a>`;
+function matchStats(){
+  const ppw=Object.fromEntries(D.Rounds.map(r=>[r.Round,num(r.PointsPerWin)||1])),day={},team={Highgate:{w:0,d:0,l:0},Lodge:{w:0,d:0,l:0}},pl={};
+  D.Matches.forEach(m=>{const w=ppw[m.Round]||1,dd=day[m.Round]??={H:0,L:0,n:0,t:0};dd.t++;if(!m.Result)return;dd.n++;
+    const hs=m.Highgate.split(" & "),ls=m.Lodge.split(" & "),o=m.Result==="H"?["w","l"]:m.Result==="L"?["l","w"]:["d","d"];
+    if(m.Result==="H")dd.H+=w;else if(m.Result==="L")dd.L+=w;else{dd.H+=w/2;dd.L+=w/2}
+    team.Highgate[o[0]]++;team.Lodge[o[1]]++;
+    hs.forEach(n=>{const x=pl[n]??={w:0,d:0,l:0};x[o[0]]++});ls.forEach(n=>{const x=pl[n]??={w:0,d:0,l:0};x[o[1]]++})});
+  return{day,team,pl};
+}
+function cupTables(){
+  const M=matchStats();
+  return `<h2>Points by day</h2><div class="card" style="padding:4px 8px"><table><tr><th>Round</th><th>Course</th><th>Played</th><th>HIG</th><th>LOD</th></tr>${D.Rounds.map(r=>{const d=M.day[r.Round]||{H:0,L:0,n:0,t:0};return `<tr><td class="n">R${esc(r.Round)}</td><td>${esc(r.Course)}</td><td>${d.n}/${d.t}</td><td class="n">${fmtP(d.H)}</td><td class="n">${fmtP(d.L)}</td></tr>`}).join("")}</table></div>
+  <h2>Team record</h2><div class="stats" style="grid-template-columns:1fr 1fr">${["Highgate","Lodge"].map(t=>{const x=M.team[t],n=x.w+x.d+x.l;return `<div class="st"><small>${t}</small><b class="num">${x.w}-${x.d}-${x.l}</b><small>${n?Math.round((x.w+x.d/2)/n*100):0}% win rate · ${n} matches</small></div>`}).join("")}</div>`;
 }
 function viewStats(c){
-  const rows=c.rows.map(r=>{const v=r.rd.filter(x=>x!=null);return {...r,n:v.length,avg:v.length?r.total/v.length:0,best:v.length?Math.max(...v):0,worst:v.length?Math.min(...v):0}}).filter(r=>r.n).sort((a,b)=>b.avg-a.avg);
-  const ta=t=>{const x=rows.filter(r=>r.team===t);return x.length?x.reduce((s,r)=>s+r.avg,0)/x.length:0},mx=Math.max(ta("Highgate"),ta("Lodge"),1);
-  return `<h2>Team averages</h2><div class="card">${["Highgate","Lodge"].map(t=>`<b>${t}</b> <span class="cap">${ta(t).toFixed(1)} pts per round</span><div class="bar2"><i style="width:${ta(t)/mx*100}%;background:${t==="Highgate"?"var(--pea)":"var(--navy)"}"></i></div>`).join("")}</div>
-  <h2>Player stats</h2><div class="card" style="padding:4px 8px"><table><tr><th></th><th></th><th>Player</th><th>Avg</th><th>Best</th><th>Worst</th></tr>${rows.map(r=>`<tr><td></td><td></td><td>${teamDot(r.team)}${esc(r.name)}</td><td class="n">${r.avg.toFixed(1)}</td><td>${r.best}</td><td>${r.worst}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">Stats appear after round 1.</td></tr>'}</table></div>`;
+  const info=c.rows.map(r=>{const v=r.rd.filter(x=>x!=null);return {...r,n:v.length,avg:v.length?r.total/v.length:0,best:v.length?Math.max(...v):0,worst:v.length?Math.min(...v):0}}).filter(r=>r.n);
+  const ta=(t,i)=>{const x=c.rows.filter(r=>r.team===t&&r.rd[i]!=null);return x.length?x.reduce((s,r)=>s+r.rd[i],0)/x.length:0};
+  const done=c.rounds.map((r,i)=>i).filter(i=>c.rows.some(r=>r.rd[i]!=null)),mx=Math.max(1,...done.flatMap(i=>[ta("Highgate",i),ta("Lodge",i)]));
+  const tot=[...info].sort((a,b)=>b.total-a.total),tm=Math.max(1,...tot.map(r=>r.total)),avgs=[...info].sort((a,b)=>b.avg-a.avg);
+  const bar=(l,v,w,t)=>`<div class="hb"><span class="hl">${l}</span><div class="ht"><i class="${t}" style="width:${w}%"></i></div><b>${v}</b></div>`;
+  return `<h2>Team average by round</h2>${done.length?done.map(i=>bar("R"+c.rounds[i]+" Highgate",ta("Highgate",i).toFixed(1),ta("Highgate",i)/mx*100,"H")+bar("R"+c.rounds[i]+" Lodge",ta("Lodge",i).toFixed(1),ta("Lodge",i)/mx*100,"L")).join(""):'<p class="empty">Charts appear after round 1.</p>'}
+  <h2>Total points by player</h2>${tot.map(r=>bar(pLink(r.name,"pn"),r.total,r.total/tm*100,r.team[0])).join("")||'<p class="empty">Charts appear after round 1.</p>'}
+  <h2>Player stats</h2><div class="card" style="padding:4px 8px"><table><tr><th></th><th></th><th>Player</th><th>Avg</th><th>Best</th><th>Worst</th></tr>${avgs.map(r=>`<tr><td></td><td></td><td>${teamDot(r.team)}${pLink(r.name,"pn")}</td><td class="n">${r.avg.toFixed(1)}</td><td>${r.best}</td><td>${r.worst}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">Stats appear after round 1.</td></tr>'}</table></div>`;
 }
 const RULE={1:"Stableford Better Ball · each winning team 1 pt, draw 0.5 pt",2:"Better Ball Matchplay · each winning team 1 pt, draw 0.5 pt",3:"Combined Stableford Matchplay · each winning team 1 pt, draw 0.5 pt",4:"Singles Stableford Matchplay · each winning player 2 pts, draw 1 pt"};
 function viewFormat(){
@@ -453,7 +498,7 @@ function viewPrizes(c){
 }
 function viewCourses(c){
   return `<h2>Courses</h2>`+(D.Courses.length?D.Courses:D.Rounds.map(r=>({Course:r.Course}))).map(k=>{const r=D.Rounds.find(x=>x.Course===k.Course);
-    return `<div class="card">${k.Image?`<img src="${esc(pic(k.Image))}" alt="" style="width:100%;border-radius:10px;margin-bottom:8px">`:""}<b style="font-size:20px">${esc(k.Course)}</b>${r?` <span class="cap">Round ${esc(r.Round)}${r.Date?" · "+fd(r.Date):""} · first tee ${esc(r.FirstTee)}</span>`:""}<div class="cap">${[k.Par&&"Par "+k.Par,k.Yards&&k.Yards+" yds",k.Tees].filter(Boolean).map(esc).join(" · ")}</div>${k.Notes?`<p>${esc(k.Notes)}</p>`:""}${k.MapURL?`<a class="btn" href="${esc(k.MapURL)}" target="_blank" rel="noopener">Course map</a>`:""}</div>`}).join("");
+    return `<div class="card">${k.Image?`<img src="${esc(pic(k.Image))}" alt="" style="width:100%;border-radius:10px;margin-bottom:8px">`:""}${r?`<a class="pn" style="font-size:20px;font-weight:700" href="#course/${esc(r.Round)}">${esc(k.Course)}</a>`:`<b style="font-size:20px">${esc(k.Course)}</b>`}${r?` <span class="cap">Round ${esc(r.Round)}${r.Date?" · "+fd(r.Date):""} · first tee ${esc(r.FirstTee)}</span>`:""}<div class="cap">${[k.Par&&"Par "+k.Par,k.Yards&&k.Yards+" yds",k.Tees].filter(Boolean).map(esc).join(" · ")}</div>${k.Notes?`<p>${esc(k.Notes)}</p>`:""}${k.MapURL?`<a class="btn" href="${esc(k.MapURL)}" target="_blank" rel="noopener">Course map</a>`:""}</div>`}).join("");
 }
 function viewHotel(){
   return `<h2>Hotel</h2>`+(D.Hotel.map(h=>`<div class="card"><b style="font-size:20px">${esc(h.Name)}</b><div>${esc(h.Address)}</div>${h.Phone?`<div><a href="tel:${esc(h.Phone.replace(/\s/g,""))}">${esc(h.Phone)}</a></div>`:""}${h.Facilities?`<p class="cap">${esc(h.Facilities)}</p>`:""}${h.MapURL?`<a class="btn" href="${esc(h.MapURL)}" target="_blank" rel="noopener">Open in Maps</a>`:""}</div>`).join("")||'<p class="empty">Hotel details coming soon.</p>')+`<div class="card"><b>Emergency</b><div>Cyprus emergency services: <a href="tel:112">112</a></div>${D.cfg.EmergencyContact?`<div>Tour contact: ${esc(D.cfg.EmergencyContact)}</div>`:""}</div>`;
@@ -503,7 +548,7 @@ function viewAwards(){
 }
 const viewPin=()=>viewComps().split("<!--B-->")[0],viewBombers=()=>viewComps().split("<!--B-->")[1];
 /* ===== shell ===== */
-const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],prizes:["Prize money",viewPrizes],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights]};
+const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],prizes:["Prize money",viewPrizes],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights],player:["Player",viewPlayer],course:["Course",viewCourse]};
 const NAV=["home","board","cup","me","more"],NAVI={home:"🏠",board:"🏆",cup:"🏅",me:"👤",more:"⋯"};
 const KICK={board:"Individual competition",cup:"Team competition",me:"Player",pairs:"Daily draw",stats:"Numbers",format:"How it works",courses:"Four rounds",pin:"Competition",bombers:"Longest drive",prizes:"Money",auction:"The market",fines:"The fines board",awards:"Trophy cabinet",flights:"Travel",hotel:"Travel",transport:"Travel",media:"Media centre",highlights:"Trip timeline",more:"Browse"};
 const TITLE={board:"Leaderboard",cup:"Highgate v Lodge",me:"My dashboard",pairs:"Pairings",stats:"Statistics",format:"Format & prizes",courses:"Courses",pin:"Nearest the Pin",bombers:"Bombers",prizes:"Prize money",auction:"Auction",fines:"Wall of Shame",awards:"Tour awards",flights:"Flights",hotel:"Hotel",transport:"Transport",media:"Photos & videos",highlights:"Daily highlights",more:"All pages"};
@@ -513,7 +558,7 @@ function panelize(k){
   const app=document.getElementById("app");
   if(k!=="home"){const f=[...app.children].find(e=>!e.classList.contains("demo"));
     if(f&&f.tagName==="H2"&&DUP.includes(f.textContent))f.remove();
-    const h=document.createElement("div");h.className="pt";h.innerHTML=`<p class="kick">${KICK[k]||""}</p><h1>${esc(TITLE[k]||"")}</h1>`;
+    const h=document.createElement("div");h.className="pt";const tt=k==="player"?routeArg:k==="course"?((D.Rounds.find(x=>x.Round==routeArg)||{}).Course||"Course"):TITLE[k],kk=k==="player"?(((D.Players.find(x=>x.Name===routeArg)||{}).Team||"")+" player"):k==="course"?"Round "+routeArg:KICK[k];h.innerHTML=`<p class="kick">${esc(kk||"")}</p><h1>${esc(tt||"")}</h1>`;
     const d=app.querySelector(".demo");d?d.after(h):app.prepend(h)}
   let cur=null;
   [...app.children].forEach(e=>{
@@ -525,7 +570,7 @@ function panelize(k){
   const ft=document.createElement("p");ft.className="foot";ft.textContent="Scores update automatically every minute";app.append(ft);
 }
 function draw(){
-  c0=calc();const k0=(location.hash||"#home").slice(1),k=VIEWS[k0]?k0:"home",v=VIEWS[k];
+  c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
   panelize(k);
   const TABS=[["home","Home"],["board","Leaders"],["cup","Cup"],["me","Me"]];
