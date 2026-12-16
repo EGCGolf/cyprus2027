@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><title>Cyprus 2027 Admin</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#16213e">
 <style>
 :root{--navy:#16213e;--sea:#0a6fa3;--pea:#8fbf2f;--line:#d9e1e6;--mute:#5d6b78}
 *{box-sizing:border-box;margin:0}body{font:16px/1.4 system-ui,sans-serif;background:#edf2f4;color:#12202b;padding-bottom:40px}
@@ -20,12 +20,25 @@ h2{font-size:18px;margin:12px 0 6px}small,.cap{color:var(--mute);font-size:13px}
 .side.hg{background:#eaf4d0;border:2px solid #8fbf2f}.side.lg{background:#e3e8f3;border:2px solid #16213e}.side select{width:100%}
 .v{align-self:center;font:800 22px system-ui;color:var(--mute)}
 .tg{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700}.tg.h{background:#8fbf2f;color:#1c2a05}.tg.l{background:#16213e;color:#fff}
+body{padding-bottom:96px}
+.stick{position:sticky;top:0;z-index:5;background:#edf2f4;margin:0 -12px 8px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 2px}
+.tabs{-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:6px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:44px;padding:8px 16px}
+#rounds button{flex:1;padding:8px 4px}
+button,select,input{min-height:48px;font-size:16px}
+.card{border-radius:14px}details.card summary{font-weight:700;min-height:32px;display:flex;align-items:center}
+#pane>.save{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:4;min-height:54px;font-size:17px;box-shadow:0 4px 16px rgba(10,111,163,.4);border-radius:12px}
+.srow{display:grid;grid-template-columns:1fr 68px 68px 44px;gap:6px;align-items:center;padding:8px 10px}
+.srow input{min-width:0;padding:6px;text-align:center}.srow b:last-child{text-align:center;font-size:20px}
+.srow.hgb{border-left:6px solid #8fbf2f}.srow.lgb{border-left:6px solid #16213e}
+.sh{background:none;border:0;padding:0 10px;margin-bottom:0}.sh small{text-align:center}
+.side select{text-overflow:ellipsis;padding:6px 2px 6px 8px}.vs{gap:4px}.side{padding:6px}
 </style></head><body>
 <header>Cyprus 2027 · Admin</header>
 <main>
-<div class="card"><small>Admin key</small><div class="row"><input id="key" type="password" placeholder="Admin key" autocomplete="off"></div></div>
-<div class="tabs" id="rounds"></div>
-<div class="tabs" id="tabs"></div>
+<details class="card" id="kd"><summary>🔑 Admin key</summary><div class="row"><input id="key" type="password" placeholder="Admin key" autocomplete="off"></div></details>
+<div class="stick"><div class="tabs" id="rounds"></div>
+<div class="tabs" id="tabs"></div></div>
 <div id="pane"></div>
 </main><div id="toast" role="status"></div>
 <script src="config.js"></script>
@@ -101,8 +114,8 @@ async function saveResults(){if(await api("Matches","replaceRound",matchState.ro
 /* ---- Scores ---- */
 function scores(){
   const sc=(D.Scores||[]).filter(s=>s.Round==round);
-  return `<small>Stableford points for each nine, from the cards. The total shows on the right.</small>`+players().map((p,i)=>{const s=sc.find(x=>x.Player===p.Name)||{};
-  return `<div class="card"><div class="row"><b style="flex:2">${esc(p.Name)}</b><input id="f${i}" oninput="tot(${i})" type="number" inputmode="numeric" placeholder="Front 9" value="${esc(s.StablefordF9)}"><input id="b${i}" oninput="tot(${i})" type="number" inputmode="numeric" placeholder="Back 9" value="${esc(s.StablefordB9)}"><b id="tt${i}" style="text-align:right">${(+s.StablefordF9||0)+(+s.StablefordB9||0)||""}</b></div></div>`}).join("")+`<button class="save" onclick="saveScores()">Save round ${round} scores</button>`;
+  return `<small>Stableford points for each nine, from the cards. The total shows on the right.</small><div class="card srow sh"><span></span><small>Front 9</small><small>Back 9</small><small>Total</small></div>`+players().map((p,i)=>{const s=sc.find(x=>x.Player===p.Name)||{};
+  return `<div class="card srow ${p.Team==="Highgate"?"hgb":"lgb"}"><b>${esc(p.Name)}</b><input id="f${i}" oninput="tot(${i})" type="number" inputmode="numeric" placeholder="Front 9" value="${esc(s.StablefordF9)}"><input id="b${i}" oninput="tot(${i})" type="number" inputmode="numeric" placeholder="Back 9" value="${esc(s.StablefordB9)}"><b id="tt${i}" style="text-align:right">${(+s.StablefordF9||0)+(+s.StablefordB9||0)||""}</b></div>`}).join("")+`<button class="save" onclick="saveScores()">Save round ${round} scores</button>`;
 }
 function tot(i){$("tt"+i).textContent=(+$("f"+i).value||0)+(+$("b"+i).value||0)||""}
 async function saveScores(){
@@ -157,12 +170,12 @@ function quick(){
 }
 async function add(tb,row,clear){if(await api(tb,"append",[row])){toast("Added");clear.forEach(i=>$(i).value="");await load();if(tab==="Fines")show()}}
 function fines(){
-  return `<h2>Issue a fine</h2><div class="card"><div class="row"><select id="qp">${opts(players())}</select></div><div class="row">${["Too drunk","Not on time","Looks scruffy"].map(r=>`<button onclick="$('fr').value='${r}'">${r}</button>`).join("")}</div><div class="row"><input id="fr" placeholder="Reason"><input id="fa" type="number" inputmode="decimal" placeholder="£"></div><button class="save" onclick="addFine()">Add fine</button></div><small>Fines are recorded against the round selected at the top.</small><h2>Recent fines</h2>`+([...(D.Fines||[])].reverse().slice(0,10).map(f=>`<div class="card"><b>${esc(f.Player)}</b> £${esc(f.Amount)}<div class="cap">${esc(f.Reason)} · Round ${esc(f.Round)}</div></div>`).join("")||'<p class="cap">No fines yet.</p>');
+  return `<h2>Issue a fine</h2><div class="card"><div class="row"><select id="qp">${opts(players())}</select></div><div class="row">${["Too drunk","Not on time","Looks scruffy"].map(r=>`<button onclick="$('fr').value='${r}'">${r}</button>`).join("")}</div><div class="row"><input id="fr" placeholder="Reason"><input id="fa" type="number" inputmode="decimal" placeholder="£"></div><button class="save" onclick="addFine()">Add fine</button></div><small>Fines are recorded against the round selected at the top.</small><h2>Recent fines</h2>`+([...(D.Fines||[])].reverse().slice(0,10).map(f=>`<div class="card"><b>${esc(f.Player)}</b> <b style="color:#c0392b">£${esc(f.Amount)}</b><div class="cap">${esc(f.Reason)} · Round ${esc(f.Round)}</div></div>`).join("")||'<p class="cap">No fines yet.</p>');
 }
 function addFine(){const p=$("qp").value,r=$("fr").value,a=$("fa").value;if(!p||!r||!a)return toast("Player, reason and amount are needed",1);add("Fines",{Date:new Date().toISOString().slice(0,10),Round:round,Player:p,Reason:r,Amount:a},["fr","fa"])}
 function addNtp(){const p=$("np").value,h=$("nh").value,d=$("nd").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("NearestPin",{Round:round,Hole:h,Player:p,Distance:d},["nh","nd"])}
 function addLd(){const p=$("lp").value,h=$("lh").value,d=$("ld").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("LongDrive",{Round:round,Hole:h,Player:p,Distance:d,Fairway:$("lf").value},["lh","ld"])}
 function addAnn(){const a=$("at").value,x=$("ax").value;if(!a)return toast("Add a title",1);add("Announcements",{Date:new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}),Title:a,Text:x},["at","ax"])}
-$("key").value=localStorage.getItem("k")||"";
+$("key").value=localStorage.getItem("k")||"";$("kd").open=!$("key").value;
 if(!SHEET_ID)$("pane").innerHTML="<p class='cap'>SHEET_ID is not set in config.js.</p>";else load().then(show).catch(()=>$("pane").innerHTML="<p class='cap'>Could not load the Sheet.</p>");
 </script></body></html>
