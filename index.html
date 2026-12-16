@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cyprus 2027 · Highgate v Lodge</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2a47"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cyprus Golf Tour"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -59,16 +59,16 @@ header{position:sticky;top:0;z-index:5;align-items:center}header h1{font-size:24
 a.card{display:block;color:inherit;text-decoration:none}
 .hero{margin:-14px -14px 14px;padding:46px 18px 24px;color:#fff;background:linear-gradient(180deg,rgba(14,42,71,.25),rgba(14,42,71,.88)),url(hero.jpg) center/cover,linear-gradient(160deg,#f6a15a,#0e2a47 70%)}
 @media(min-width:760px){.hero{margin:0 0 14px;border-radius:16px}}
-.hero small{font:600 14px Barlow;letter-spacing:.06em;text-transform:uppercase;opacity:.9}.hero h2{font-size:46px;font-weight:800;line-height:1;margin:4px 0 8px}
-.pill{display:inline-block;background:var(--sun);color:#2a1300;font:700 16px "Barlow Condensed";padding:4px 14px;border-radius:20px;margin-top:8px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-decoration:none;color:var(--ink);font:700 18px "Barlow Condensed";display:flex;gap:8px;align-items:center}
+.hero small{font:600 14px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9}.hero h2{font-size:46px;font-weight:800;line-height:1;margin:4px 0 8px}
+.pill{display:inline-block;background:var(--sun);color:#2a1300;font:700 16px "Barlow Condensed",sans-serif;padding:4px 14px;border-radius:20px;margin-top:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-decoration:none;color:var(--ink);font:700 18px "Barlow Condensed",sans-serif;display:flex;gap:8px;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.st b{font-size:28px;display:block;line-height:1}.st span{font-size:12px;color:var(--mute)}
-.prof{display:flex;gap:12px;align-items:center}.av,.prof img{width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 22px "Barlow Condensed"}
+.prof{display:flex;gap:12px;align-items:center}.av,.prof img{width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 22px "Barlow Condensed",sans-serif}
 .pick{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin-bottom:10px}
 .wx{display:flex;gap:6px;justify-content:space-between;text-align:center}.wd{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 2px}.wd div{font-size:24px}
-.bp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.bp-top{background:var(--navy);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font:700 18px "Barlow Condensed"}
-.bp-mid,.bp-bot{display:flex;justify-content:space-between;gap:10px;padding:12px 14px}.bp-mid{border-bottom:2px dashed var(--line)}.bp small{display:block;color:var(--mute);font-size:12px}.bp b{font:700 20px "Barlow Condensed"}.bp>p,.bp>a{margin:0 14px 12px}
-.btn{display:block;text-align:center;background:var(--sun);color:#2a1300;font:700 17px "Barlow Condensed";padding:10px;border-radius:12px;text-decoration:none}
+.bp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.bp-top{background:var(--navy);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font:700 18px "Barlow Condensed",sans-serif}
+.bp-mid,.bp-bot{display:flex;justify-content:space-between;gap:10px;padding:12px 14px}.bp-mid{border-bottom:2px dashed var(--line)}.bp small{display:block;color:var(--mute);font-size:12px}.bp b{font:700 20px "Barlow Condensed",sans-serif}.bp>p,.bp>a{margin:0 14px 12px}
+.btn{display:block;text-align:center;background:var(--sun);color:#2a1300;font:700 17px "Barlow Condensed",sans-serif;padding:10px;border-radius:12px;text-decoration:none}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:20}#lb img{max-width:96%;max-height:94%}
 .tl{border-left:3px solid var(--sun);padding-left:12px;margin-left:6px}.tl .card{position:relative}.tl .card:before{content:"";position:absolute;left:-21px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--sun)}
@@ -76,6 +76,48 @@ a.card{display:block;color:inherit;text-decoration:none}
 .bar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar2 i{display:block;height:100%}
 #lb iframe{display:none;width:96%;height:80%;border:0}#lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;font-size:30px;color:#fff;background:none;border:0}
 .ph{position:relative}.ph b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+
+/* ===== v2 mobile polish ===== */
+:root{--bg:#eef3f5}
+html,body{background:var(--bg)}
+*{-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+main{padding:14px 14px 0}
+header{background:rgba(14,42,71,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+h2{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;color:var(--navy);margin:26px 0 10px;display:block}
+#app>h2:first-child{font-size:34px;font-weight:800;margin:6px 0 12px}
+.hero{padding:44px 18px 22px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero h2{font-size:46px;color:#fff;margin:4px 0 8px}
+.card{padding:14px;box-shadow:0 1px 2px rgba(14,42,71,.06)}
+.cap,.note,.empty{font-size:14px}
+.board{border-radius:22px;box-shadow:0 8px 24px rgba(14,42,71,.2);position:relative;margin-bottom:10px}
+.board>div{padding:20px 16px 16px}.board span{font:700 17px "Barlow Condensed",sans-serif}
+.board .num{font-size:96px}
+.board:after{content:"v";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#fff;color:var(--navy);font:800 18px "Barlow Condensed",sans-serif;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.bar{height:12px;border-radius:6px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:42px;padding:8px 16px}
+.btn,.pick{min-height:48px;font-size:16px}.btn{display:grid;place-items:center}
+.tile{padding:14px 12px;min-height:68px;border-radius:18px;font-size:19px}
+.tile span{font-size:24px;width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none}
+td{padding:13px 4px;white-space:nowrap}td:nth-child(3){white-space:normal;width:100%}td.n{font-size:22px}
+tr.lead td{background:rgba(143,191,47,.16)}
+.rd{display:none}@media(min-width:560px){.rd{display:table-cell}.tdy{display:none}}
+nav{box-shadow:0 -2px 12px rgba(14,42,71,.1)}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;font:600 13px Barlow,sans-serif}
+nav a span{font-size:22px;line-height:1;opacity:.55;filter:grayscale(1)}
+nav a.on{color:var(--navy);border-top-color:var(--sun)}nav a.on span{opacity:1;filter:none}
+.tile:active,a.card:active,button:active,.btn:active{transform:scale(.98)}
+.bp{box-shadow:0 1px 2px rgba(14,42,71,.06)}.bp-mid{position:relative}
+.bp-mid:before,.bp-mid:after{content:"";position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg)}.bp-mid:before{left:-9px}.bp-mid:after{right:-9px}
+.bp-mid b{font-size:26px}
+.prof{background:var(--navy);color:#fff;border-color:var(--navy)}.prof .cap{color:#cfd8e3}.av,.prof img{border:3px solid rgba(255,255,255,.85);width:64px;height:64px}
+.stats{gap:10px}.st{padding:12px 6px}.st b{font-size:30px}
+.demo{font-size:14px}
+.hero{align-items:flex-start}.hero small{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500}
+.card>.grp+.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.hero~a.board-link{display:block}
+details.card summary{min-height:32px;display:flex;align-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -179,7 +221,7 @@ function viewHome(c){
   const nd=D.Transport.map(t=>({...t,at:new Date(t.Date+"T"+(t.Time||"00:00"))})).filter(t=>t.at>=now).sort((a,b)=>a.at-b.at)[0];
   const ann=[...D.Announcements].reverse().slice(0,3),ph=[...D.Photos].reverse().slice(0,6);
   return `<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h2>Cyprus Golf Tour</h2><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>
-  <a class="card" href="#cup">${scoreboard(c)}</a>
+  <a class="card" style="padding:0;border:0;background:none;box-shadow:none" href="#cup">${scoreboard(c)}</a>
   <h2>Individual leader</h2><a class="card" href="#board">${lead?`${teamDot(lead.team)}<b>${esc(lead.name)}</b> <span class="num" style="font-size:26px;float:right">${lead.total} pts</span><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div>`:`<span class="empty">Scores arrive after round 1.</span>`}</a>
   <h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}
   <h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.Type)} · ${esc(nd.Time)}</b> <span class="cap">${fd(nd.Date)}</span><div class="cap">${esc(nd.Pickup)}${nd.Destination?" → "+esc(nd.Destination):""}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>
@@ -197,8 +239,8 @@ function viewBoard(c){
   return `<h2>Leaderboard</h2>
   <div class="tabs">${btn("lbSort","total","Total",lbSort)}${btn("lbSort","today","Today",lbSort)}${btn("lbSort","name","A–Z",lbSort)}</div>
   <div class="tabs">${btn("lbTeam","","Everyone",lbTeam)}${btn("lbTeam","Highgate","Highgate",lbTeam)}${btn("lbTeam","Lodge","Lodge",lbTeam)}</div>
-  <div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Pos</th><th></th><th>Player</th>${c.rounds.map(r=>`<th>R${r}</th>`).join("")}<th>Total</th></tr>
-  ${rows.map(r=>`<tr><td class="n">${r.pos}</td><td>${mv(r.move)}</td><td>${teamDot(r.team)}${esc(r.name)}</td>${r.rd.map(v=>`<td>${v??"–"}</td>`).join("")}<td class="n">${r.total}</td></tr>`).join("")}</table></div>
+  <div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Pos</th><th></th><th>Player</th>${c.rounds.map(r=>`<th class="rd">R${r}</th>`).join("")}<th class="tdy">Today</th><th>Total</th></tr>
+  ${rows.map(r=>`<tr class="${r.pos===1&&r.total?"lead":""}"><td class="n">${r.pos}</td><td>${mv(r.move)}</td><td>${teamDot(r.team)}${esc(r.name)}</td>${r.rd.map(v=>`<td class="rd">${v??"–"}</td>`).join("")}<td class="tdy">${r.today??"–"}</td><td class="n">${r.total}</td></tr>`).join("")}</table></div>
   <p class="note">Stableford points. Arrows show movement since the previous round. Ties are split on countback: back 9, then last 6 holes, then last 3. Overall ties use round 4 total, back 9, then front 9. Daily winners are below.</p>${prizes(c)}`;
 }
 function prizes(c){return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)).map(r=>{const d=L.dayRank(r),f=L.best(r,"f","fo"),b=L.best(r,"b","bo"),w=d[0],nt=x=>x.open?" · tie, countback pending":x.tie?" · won on countback":"";
@@ -329,13 +371,13 @@ async function doUpload(){
 function viewMedia(){
   const G=["Travel Day","Round 1","Round 2","Round 3","Round 4","Awards Night","Team Photos","General"],T=["All",...G];
   const list=D.Photos.filter(x=>phG==="All"||x.Gallery===phG).reverse(),dg=G.includes(phG)?phG:"General";
-  return `<h2>Photos & videos</h2><div class="card"><b>Add yours</b>
-  <select id="upg" class="pick" style="margin-top:8px">${G.map(g=>`<option${g===dg?" selected":""}>${g}</option>`).join("")}</select>
+  return `<h2>Photos & videos</h2><details class="card" id="upd"${up.busy||up.msg?" open":""}><summary><b>Add your photos and videos</b></summary>
+  <select id="upg" class="pick" style="margin-top:10px">${G.map(g=>`<option${g===dg?" selected":""}>${g}</option>`).join("")}</select>
   <select id="upw" class="pick"><option value="">Who are you?</option>${D.Players.map(p=>`<option${p.Name===meName?" selected":""}>${esc(p.Name)}</option>`).join("")}</select>
   <input id="upc" class="pick" placeholder="Caption (optional)"><input id="upf" class="pick" type="file" accept="image/*,video/*" multiple>
   <button class="btn" style="width:100%;border:0" onclick="doUpload()"${up.busy?" disabled":""}>Upload</button>
   <div class="cap" id="upm" style="margin-top:6px">${esc(up.msg)}</div>
-  <p class="cap">Photos are shrunk for you. Videos must be under 25 MB, around 20 seconds.${D.cfg.VideoFolderURL?` For longer videos <a href="${esc(D.cfg.VideoFolderURL)}" target="_blank" rel="noopener">use the big video folder</a>.`:""}</p></div>
+  <p class="cap">Photos are shrunk for you. Videos must be under 25 MB, around 20 seconds.${D.cfg.VideoFolderURL?` For longer videos <a href="${esc(D.cfg.VideoFolderURL)}" target="_blank" rel="noopener">use the big video folder</a>.`:""}</p></details>
   <div class="tabs">${T.map(g=>`<button class="${g===phG?"on":""}" onclick="phG='${g}';draw()">${g}</button>`).join("")}</div>${list.length?`<div class="photos">${photoGrid(list)}</div>`:'<p class="empty">No photos here yet. Be the first.</p>'}<p class="note">Tap a photo or video to view it full screen.</p>`;
 }
 function viewHighlights(){
@@ -347,14 +389,14 @@ function viewAwards(){
 const viewPin=()=>viewComps().split("<!--B-->")[0],viewBombers=()=>viewComps().split("<!--B-->")[1];
 /* ===== shell ===== */
 const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],prizes:["Prize money",viewPrizes],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights]};
-const NAV=["home","board","cup","me","more"];
+const NAV=["home","board","cup","me","more"],NAVI={home:"🏠",board:"🏆",cup:"🏅",me:"👤",more:"⋯"};
 function draw(){
   c0=calc();const k=(location.hash||"#home").slice(1);const v=VIEWS[k]||VIEWS.home;
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
-  document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(id==="more"&&!NAV.includes(VIEWS[k]?k:"home")))?"on":""}">${VIEWS[id][0].split(" ")[0]==="Ryder"?"Cup":VIEWS[id][0].split(" ")[0]==="My"?"Me":VIEWS[id][0]}</a>`).join("");
+  document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(id==="more"&&!NAV.includes(VIEWS[k]?k:"home")))?"on":""}"><span>${NAVI[id]}</span>${VIEWS[id][0].split(" ")[0]==="Ryder"?"Cup":VIEWS[id][0].split(" ")[0]==="My"?"Me":VIEWS[id][0]}</a>`).join("");
   if(k==="home")weather();
 }
-async function refresh(){try{await load();if(location.hash==="#media"&&(up.busy||document.getElementById("upf")?.files?.length))return;draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
+async function refresh(){try{await load();if(location.hash==="#media"&&(up.busy||document.getElementById("upd")?.open||document.getElementById("upf")?.files?.length))return;draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
 addEventListener("hashchange",()=>{draw();scrollTo(0,0)});
 refresh();setInterval(refresh,REFRESH_SECONDS*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 
