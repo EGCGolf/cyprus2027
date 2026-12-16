@@ -122,12 +122,100 @@ details.card summary{min-height:32px;display:flex;align-items:center;cursor:poin
 .m>div:nth-child(1){grid-area:h}.m>.res{grid-area:r;align-self:center;min-width:78px;text-align:center}.m>div:nth-child(3){grid-area:l;text-align:left}
 .cat{font:700 17px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--mute);margin:16px 0 8px}
 .up{color:#1b8a3a;font-weight:700}.dn{color:#c0392b;font-weight:700}
+
+/* ===== v3 broadcast look ===== */
+:root{--bg:#f3f6fa;--ink:#131f3f;--navy:#13204a;--sea:#2f8fd0;--fairway:#1e7f4a;--highgate:#97cf45;--pea:#97cf45;--silver:#c3c9d6;--gold:#f0c24a;--mute:#5b6a82;--line:#dde3ec;--sec:#e9eef5;--grad:linear-gradient(135deg,#0e1a45,#1a3a73 60%,#1f6f93)}
+html,body{background:var(--bg);color:var(--ink)}
+header{display:block;padding:env(safe-area-inset-top,0px) 0 0;background:var(--grad);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hbar{max-width:960px;margin:0 auto;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-width:0}.brand svg{width:34px;height:34px;flex:none}
+.brand span{font:700 20px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{margin-left:auto}.hme{display:flex;color:#fff}.hme .ic{width:26px;height:26px}
+.top{display:none}
+@media(min-width:760px){.top{display:flex;max-width:960px;margin:0 auto;padding:0 10px;gap:2px;border-top:1px solid rgba(255,255,255,.12);overflow-x:auto}
+.top a,.top button{font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.75);text-decoration:none;padding:10px 10px;border:0;border-bottom:2px solid transparent;background:none;white-space:nowrap;cursor:pointer;min-height:0}
+.top a.on{color:#fff;border-bottom-color:var(--highgate)}.top button{margin-left:auto}body{padding-bottom:40px}}
+main{max-width:960px;padding:14px 14px 0}
+h2{font:700 18px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.pt{margin:4px 0 14px}.pt .kick{font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.16em;color:var(--fairway);margin:0}
+.pt h1{font:800 40px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink);margin:2px 0 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(19,32,74,.08),0 10px 24px -14px rgba(19,32,74,.3);overflow:hidden;margin:0 0 16px}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:rgba(233,238,245,.7);border-bottom:1px solid var(--line)}
+.pbar h2{margin:0;color:var(--ink);font-size:18px}.pbar a{color:var(--fairway);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.pbody>*:not(.card):not(.tees){margin-left:12px;margin-right:12px}.pbody>*:first-child{margin-top:12px}.pbody>*:last-child{margin-bottom:12px}
+.panel .card{border:0;border-radius:0;box-shadow:none;margin:0;border-top:1px solid var(--line)}.panel .card:first-child{border-top:0}
+.panel .tabs{margin:12px}.panel .photos{margin:12px}
+.hero{margin:0 0 14px;border-radius:14px;min-height:200px;padding:36px 18px 20px;align-items:flex-start}
+.hero small{font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.16em;opacity:.9}
+.hero h1{font:800 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;margin:6px 0 8px;color:#fff}
+.pill{background:var(--gold);color:#3a2a00;margin-top:10px}
+.cuplink{display:block;color:inherit;text-decoration:none}
+.cup{background:var(--grad);color:#fff;border-radius:14px;box-shadow:0 10px 26px -12px rgba(19,32,74,.6);padding:14px 16px;margin-bottom:16px}
+.cup-h,.cup-n{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
+.cup-h b{font:600 18px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em}.cup-h small{font:600 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.15em;color:rgba(255,255,255,.6)}
+.cup .hg{color:var(--highgate)}.cup .lg{color:var(--silver);text-align:right;background:none;border:0}
+.cup-n .num{font:800 78px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.cup-n i{font:400 30px "Barlow Condensed",sans-serif;color:rgba(255,255,255,.4);font-style:normal;padding-bottom:10px}
+.cup-bar{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden;margin:8px 0 8px}.cup-bar i{position:absolute;top:0;bottom:0}
+.cup-bar u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--gold);transform:translateX(-50%)}
+.cup p{margin:0;text-align:center;font-size:13px;color:rgba(255,255,255,.78)}
+.avt{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;width:36px;height:36px;font:700 13px "Barlow Condensed",sans-serif;overflow:hidden}
+.avt.sm{width:28px;height:28px;font-size:11px}.avt.lg{width:56px;height:56px;font-size:20px}.avt img{width:100%;height:100%;object-fit:cover}
+.avt.t-H{background:var(--highgate);color:#1c2a05;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--highgate)}.avt.t-L{background:var(--navy);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--silver)}
+.avt.sm.t-H,.avt.sm.t-L{box-shadow:0 0 0 2px var(--highgate)}.avt.sm.t-L{box-shadow:0 0 0 2px var(--silver)}
+.pl{display:flex;align-items:center;gap:10px}.pl span{font-weight:600}
+.lead-card{display:flex;align-items:center;gap:14px;padding:14px;text-decoration:none;color:inherit}.lead-card .pts{margin-left:auto;text-align:right}
+.lead-card .pts b{font:800 40px/1 "Barlow Condensed",sans-serif}.lead-card .pts small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.tee{display:flex;gap:14px;padding:10px 14px;align-items:baseline}.tee+.tee{border-top:1px solid var(--line)}.tee b{font:700 21px "Barlow Condensed",sans-serif;color:var(--sea);min-width:54px}
+.tx-H{color:var(--fairway);font-weight:600}.tx-L{color:#1d2c63;font-weight:600}
+.tabs{display:flex;gap:4px;background:var(--sec);padding:4px;border-radius:10px;overflow-x:auto;flex-wrap:nowrap;margin:0 0 12px}
+.tabs button{flex:1 0 auto;border:0;background:none;border-radius:8px;font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);min-height:38px;padding:6px 14px}
+.tabs button.on{background:var(--navy);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.stats{gap:8px}.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;box-shadow:0 1px 2px rgba(19,32,74,.06)}
+.st small{display:block;font:600 11px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--mute)}.st b{font:800 30px/1 "Barlow Condensed",sans-serif;margin-top:6px;display:block}
+.st.navy{background:var(--grad);border-color:transparent;color:#fff}.st.navy small{color:rgba(255,255,255,.7)}
+tr:first-child>th{background:var(--navy);color:#fff;font:600 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;padding:9px 6px}
+th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}
+[style*="padding:4px 8px"]{padding:0!important;overflow:hidden}
+.prof{background:var(--grad);border:0}
+.btn{background:var(--fairway);color:#fff}
+.demo{background:var(--gold);border:0;border-radius:0;margin:-14px -14px 14px;text-align:center;color:#3a2a00}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin:8px 0 0}
+.ic{width:22px;height:22px;flex:none}
+nav#nav{display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.97);box-shadow:0 -2px 12px rgba(19,32,74,.1)}
+@media(min-width:760px){nav#nav{display:none}}
+#nav a,#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px;min-height:58px;font:600 11px Barlow,sans-serif;color:var(--mute);border:0;border-top:3px solid transparent;background:none;text-decoration:none;cursor:pointer}
+#nav a span,#nav button span{font-size:11px;opacity:1;filter:none;line-height:1}#nav a.on{color:var(--fairway);border-top-color:var(--fairway)}
+#sheet{position:fixed;inset:0;background:rgba(10,20,50,.5);z-index:30;display:none;align-items:flex-end;justify-content:center}#sheet.on{display:flex}
+.sheet-in{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:86vh;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet-h{font:700 24px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.cat{font:600 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--mute);margin:16px 0 8px}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(min-width:560px){.igrid{grid-template-columns:repeat(4,1fr)}}
+.itile{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink);font:600 13px Barlow,sans-serif;text-align:center;line-height:1.2}
+.itile .ic{color:var(--fairway);width:24px;height:24px}.itile:active{background:var(--sec)}
+.bp{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 24px -14px rgba(19,32,74,.35);overflow:hidden;margin-bottom:14px}
+.bp-top{background:var(--grad);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.bp-top b{font:700 22px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em}.bp-top span{font:600 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.7)}
+.bp-route{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:16px 16px 8px}
+.bp-route b{font:800 46px/1 "Barlow Condensed",sans-serif}.bp-route small{display:block;color:var(--mute);font-size:13px}
+.bp-plane{display:flex;flex-direction:column;align-items:center;color:var(--sea)}.bp-plane span{font:600 14px "Barlow Condensed",sans-serif}
+.bp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px;border-top:2px dashed var(--line);margin-top:10px}
+.bp-grid small{display:block;font:600 11px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--mute)}
+.bp-grid b{font:700 20px/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.bp-lug{padding:0 16px 12px;font-size:14px;color:var(--mute);margin:0}.bp .btn{margin:0 16px 16px}.passimg{display:block;width:calc(100% - 32px);margin:0 16px 16px;border-radius:10px}
+@media(prefers-reduced-motion:no-preference){.bp{animation:rise .45s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+.cup .hg,.cup .lg{background:none;border:0;padding:0;box-shadow:none}.cup .hg{color:var(--highgate)}.cup .lg{color:var(--silver)}
+a.card.lead-card{display:flex}
+.hme{text-decoration:none}
+@media(max-width:479px){.live{display:none}.hme{margin-left:auto}}
+th[onclick]{cursor:pointer;user-select:none}tr:first-child>th.on{color:var(--gold)}.pn{font-weight:600}.fl{color:var(--mute)}td.up,td.fl{font-weight:700}
+.rd{display:none}@media(min-width:560px){.rd{display:table-cell}}
+tr:first-child>th{letter-spacing:.06em;padding:9px 4px;white-space:nowrap}th:last-child,td:last-child{padding-right:12px}td{padding-left:3px;padding-right:3px}td:first-child{padding-left:14px}
 </style>
 </head>
 <body>
-<header><h1>Cyprus Golf Tour</h1><span class="live"><i></i>Live</span></header>
+<header><div class="hbar"><a class="brand" href="#home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.12)"/><path d="M12 50c8-6 30-6 40 0" stroke="#3aa468" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M28 46V12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M30 13l20 8-20 8z" fill="#97cf45"/></svg><span>Cyprus Golf Tour</span></a><span class="live"><i></i>Live</span><a id="hme" class="hme" href="#me" aria-label="My dashboard"></a></div><div id="topnav" class="top"></div></header>
 <main id="app"><p class="empty">Loading…</p></main><div id="lb" onclick="closeLb()"><button class="x" onclick="closeLb()" aria-label="Close">✕</button><img alt=""><iframe allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-<nav id="nav"></nav>
+<nav id="nav"></nav><div id="sheet" onclick="if(event.target===this)closeSheet()"></div>
 <script src="config.js"></script>
 <script src="logic.js"></script>
 <script>
@@ -186,29 +274,34 @@ const teamDot=t=>`<span class="tm t-${t[0]}"></span>`;
 const mv=m=>m>0?`<span class="up">▲${m}</span>`:m<0?`<span class="dn">▼${-m}</span>`:`<span class="fl">–</span>`;
 
 function scoreboard(c){
-  const w=c.avail/2, hp=c.H/c.avail*100, lp=c.L/c.avail*100;
-  return `<div class="board"><div class="hg"><span>Highgate</span><div class="num">${c.H}</div></div>
-  <div class="lg"><span>Lodge</span><div class="num">${c.L}</div></div></div>
-  <div class="bar" role="img" aria-label="Team points"><i style="width:${hp}%;background:var(--pea)"></i><i style="flex:1"></i><i style="width:${lp}%;background:var(--navy)"></i></div>
-  <p class="cap" style="margin-top:4px">${Math.floor(w)+1} to win · ${c.avail-c.H-c.L} points still to play${(D.Rounds.some(r=>num(r.PointsPerWin)>1))?" · Final round counts double":""}</p>`;
+  const tot=Math.max(c.avail,1),w=Math.floor(c.avail/2)+1;
+  return `<div class="cup"><div class="cup-h"><b class="hg">Highgate</b><small>Team score</small><b class="lg">Lodge</b></div>
+  <div class="cup-n"><span class="num hg">${fmtP(c.H)}</span><i>–</i><span class="num lg">${fmtP(c.L)}</span></div>
+  <div class="cup-bar" role="img" aria-label="Team points"><i style="left:0;width:${c.H/tot*100}%;background:var(--highgate)"></i><i style="right:0;width:${c.L/tot*100}%;background:var(--silver)"></i><u></u></div>
+  <p>${w} to win · ${fmtP(c.avail-c.H-c.L)} points still to play${D.Rounds.some(r=>num(r.PointsPerWin)>1)?" · Final round counts double":""}</p></div>`;
 }
-
 function tees(round){
   const g={};D.Pairings.filter(p=>p.Round==round).forEach(p=>{(g[p.Group]??={t:p.TeeTime,p:[]}).p.push(p.Player)});
   const ks=Object.keys(g).sort((a,b)=>a-b);
   if(!ks.length)return `<p class="empty">Pairings not set yet. Check back after the evening meeting.</p>`;
-  return ks.map(k=>`<div class="card grp"><div><b>${esc(g[k].t)}</b><div class="cap">Group ${esc(k)}</div></div>
-  <div style="text-align:right">${g[k].p.map(n=>`${teamDot(c0.byName[n]?.Team||"?")}${esc(n)}`).join("<br>")}</div></div>`).join("");
+  return `<div class="tees">${ks.map(k=>`<div class="tee"><b>${esc(g[k].t)}</b><div>${g[k].p.map(n=>`<span class="tx-${(c0.byName[n]?.Team||"?")[0]}">${esc(n)}</span>`).join(" · ")}</div></div>`).join("")}</div>`;
 }
 let c0;
 
 const fd=(x,l)=>{const d=new Date(x+"T12:00");return isNaN(d)?x:d.toLocaleDateString("en-GB",l?{weekday:"long",day:"numeric",month:"long"}:{weekday:"short",day:"numeric",month:"short"})};
 const pic=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/.exec(u||"");return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`:u};
-const ICON={board:"🏆",cup:"🏅",pairs:"⛳",me:"👤",stats:"📊",format:"📋",courses:"🗺️",pin:"🎯",bombers:"💣",auction:"💷",prizes:"💰",fines:"🚨",awards:"🥇",flights:"✈️",hotel:"🏨",transport:"🚌",media:"📷",highlights:"📰"};
-const stat=(v,l,c)=>`<div class="st"><b class="num ${c||""}">${v}</b><span>${l}</span></div>`;
+const IC={"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","list-ordered":"<path d=\"M11 5h10\" /> <path d=\"M11 12h10\" /> <path d=\"M11 19h10\" /> <path d=\"M4 4h1v5\" /> <path d=\"M4 9h2\" /> <path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\" />","swords":"<path d=\"m13 19 6-6\" /> <path d=\"M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5\" /> <path d=\"m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586\" /> <path d=\"m16 16 4 4\" /> <path d=\"m19 21 2-2\" /> <path d=\"m5 14 4 4\" /> <path d=\"m5 21-2-2\" /> <path d=\"M7.5 16.5 4 20\" />","calendar-clock":"<path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" />","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />","chart-no-axes-column":"<path d=\"M5 21v-6\" /> <path d=\"M12 21V3\" /> <path d=\"M19 21V9\" />","scroll-text":"<path d=\"M15 12h-5\" /> <path d=\"M15 8h-5\" /> <path d=\"M19 17V5a2 2 0 0 0-2-2H4\" /> <path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\" />","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0\" /> <path d=\"M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197\" /> <circle cx=\"12\" cy=\"8\" r=\"2\" />","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","rocket":"<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\" /> <path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\" /> <path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\" /> <path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\" />","gavel":"<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\" /> <path d=\"m16 16 6-6\" /> <path d=\"m21.5 10.5-8-8\" /> <path d=\"m8 8 6-6\" /> <path d=\"m8.5 7.5 8 8\" />","siren":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /> <path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /> <path d=\"M21 12h1\" /> <path d=\"M18.5 4.5 18 5\" /> <path d=\"M2 12h1\" /> <path d=\"M12 2v1\" /> <path d=\"m4.929 4.929.707.707\" /> <path d=\"M12 12v6\" />","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\" />","bed-double":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\" /> <path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\" /> <path d=\"M12 4v6\" /> <path d=\"M2 18h20\" />","bus":"<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />","newspaper":"<path d=\"M15 18h-5\" /> <path d=\"M18 14h-8\" /> <path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\" /> <rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />","arrow-up":"<path d=\"m5 12 7-7 7 7\" /> <path d=\"M12 19V5\" />","arrow-down":"<path d=\"M12 5v14\" /> <path d=\"m19 12-7 7-7-7\" />","minus":"<path d=\"M5 12h14\" />"};
+const ico=(n,c)=>`<svg class="ic ${c||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
+const ICON={home:"house",board:"list-ordered",cup:"swords",pairs:"calendar-clock",me:"user-round",stats:"chart-no-axes-column",format:"scroll-text",courses:"map-pinned",pin:"crosshair",bombers:"rocket",prizes:"banknote",auction:"gavel",fines:"siren",awards:"award",flights:"plane",hotel:"bed-double",transport:"bus",media:"camera",highlights:"newspaper"};
+const initials=n=>String(n).split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const avt=(name,sz)=>{const p=(D.Players||[]).find(x=>x.Name===name),t=p?p.Team[0]:"";return `<span class="avt ${sz||""} t-${t}">${p&&p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:esc(initials(name))}</span>`};
+const fmtP=n=>Number.isInteger(n)?String(n):`${Math.floor(n)}½`;
+const stat=(v,l,c,tone)=>`<div class="st ${tone||""}"><small>${l}</small><b class="num ${c||""}">${v}</b></div>`;
 const gm=t=>String(t).replace(/£[\d.]+/g,m=>`<span class="up">${m}</span>`),rm=t=>String(t).replace(/£[\d.]+/g,m=>`<span class="dn">${m}</span>`);
-const CATS=[["Tournament",["board","cup","pairs","stats","format","pin","bombers"]],["Money",["prizes","auction","fines"]],["The trip",["flights","hotel","transport","courses"]],["Memories",["media","highlights","awards"]],["You",["me"]]];
-const catTiles=()=>CATS.map(([t,ids])=>`<div class="cat">${t}</div><div class="tiles">${ids.map(k=>`<a class="tile" href="#${k}"><span>${ICON[k]}</span>${VIEWS[k][0]}</a>`).join("")}</div>`).join("");
+const CATS=[["Tournament",["home","board","cup","pairs","me","stats","format","courses"]],["Competitions",["pin","bombers","prizes","auction","fines","awards"]],["Travel",["flights","hotel","transport"]],["Trip",["media","highlights"]]];
+const catGrid=()=>CATS.map(([t,ids])=>`<div class="cat">${t}</div><div class="igrid">${ids.map(k=>`<a class="itile" href="#${k}" onclick="closeSheet()">${ico(ICON[k])}<span>${VIEWS[k][0]}</span></a>`).join("")}</div>`).join("");
+function openSheet(){const e=document.getElementById("sheet");e.innerHTML=`<div class="sheet-in"><div class="sheet-h">All pages</div>${catGrid()}</div>`;e.classList.add("on")}
+function closeSheet(){document.getElementById("sheet").classList.remove("on")}
 let wxHtml="",wxAt=0;
 async function weather(){
   if(Date.now()-wxAt<18e5)return;wxAt=Date.now();
@@ -227,30 +320,38 @@ function viewHome(c){
   const dep=D.cfg.Departure||"2027-04-14",days=Math.ceil((new Date(dep+"T00:00")-new Date())/864e5),now=new Date();
   const nd=D.Transport.map(t=>({...t,at:new Date(t.Date+"T"+(t.Time||"00:00"))})).filter(t=>t.at>=now).sort((a,b)=>a.at-b.at)[0];
   const ann=[...D.Announcements].reverse().slice(0,3),ph=[...D.Photos].reverse().slice(0,6);
-  return `<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h2>Cyprus Golf Tour</h2><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>
-  <a class="card" style="padding:0;border:0;background:none;box-shadow:none" href="#cup">${scoreboard(c)}</a>
-  <h2>Individual leader</h2><a class="card" href="#board">${lead?`${teamDot(lead.team)}<b>${esc(lead.name)}</b> <span class="num" style="font-size:26px;float:right">${lead.total} pts</span><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div>`:`<span class="empty">Scores arrive after round 1.</span>`}</a>
+  return `<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h1>Cyprus Golf Tour</h1><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>
+  <a class="cuplink" href="#cup">${scoreboard(c)}</a>
+  <h2>Individual leader</h2>${lead?`<a class="card lead-card" href="#board">${avt(lead.name,"lg")}<div><b>${esc(lead.name)}</b><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div></div><div class="pts"><b class="num">${lead.total}</b><small>points</small></div></a>`:`<p class="empty">Scores arrive after round 1.</p>`}
   <h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}
   <h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.Type)} · ${esc(nd.Time)}</b> <span class="cap">${fd(nd.Date)}</span><div class="cap">${esc(nd.Pickup)}${nd.Destination?" → "+esc(nd.Destination):""}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>
   <h2>Weather</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>
   <h2>Latest photos</h2>${ph.length?`<div class="photos">${photoGrid(ph)}</div>`:`<p class="empty">No photos yet. They'll appear here as soon as the first one is added.</p>`}
-  <h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b><div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}
-  <h2>Explore</h2>${catTiles()}`;
+  <h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b><div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}`;
 }
-
-let lbSort="total", lbTeam="";
+let lbRound="all",lbSort="pos",lbDir=1,lbTeam="";
+function lbS(k){if(lbSort===k)lbDir=-lbDir;else{lbSort=k;lbDir=(k==="name"||k==="pos")?1:-1}draw()}
+function lbR(r){lbRound=r;lbSort="pos";lbDir=1;draw()}
+function lbT(t){lbTeam=t;draw()}
+function prizeMap(){const P=L.prizes(),m={all:{},day:{}};P.overall.list.forEach(x=>m.all[x.name]=x.amt);
+  P.rounds.forEach(e=>{if(!e.done)return;const d=m.day[e.round]={},add=(n,a)=>d[n]=(d[n]||0)+a;e.places.forEach(p=>add(p.name,p.amt));add(e.f9.name,5);add(e.b9.name,5);e.pairs.forEach(pr=>pr.pair.split(" & ").forEach(n=>add(n,pr.amt)))});return m}
 function viewBoard(c){
-  let rows=c.rows.filter(r=>!lbTeam||r.team===lbTeam);
-  rows.sort((a,b)=>lbSort==="name"?a.name.localeCompare(b.name):lbSort==="today"?(b.today??-1)-(a.today??-1):a.pos-b.pos||a.name.localeCompare(b.name));
-  const btn=(g,v,l,cur)=>`<button class="${cur===v?"on":""}" onclick="${g}='${v}';draw()">${l}</button>`;
+  const pm=prizeMap(),all=lbRound==="all";let rows;
+  if(all)rows=c.rows.map(r=>({...r,prize:pm.all[r.name]||0}));
+  else rows=L.dayRank(lbRound).map(x=>({name:x.name,team:(c.byName[x.name]||{}).Team||"",pos:x.pos,f:x.f,b:x.b,total:x.t,move:0,prize:(pm.day[lbRound]||{})[x.name]||0}));
+  rows=rows.filter(r=>!lbTeam||r.team===lbTeam);
+  const val=r=>lbSort==="name"?r.name:/^r\d$/.test(lbSort)?(r.rd[+lbSort[1]]??-1):(r[lbSort]??-1);
+  rows.sort((a,b)=>{const x=val(a),y=val(b),d=typeof x==="string"?x.localeCompare(y):x-y;return (d||a.pos-b.pos||a.name.localeCompare(b.name))*(d?lbDir:1)});
+  const th=(k,l,cl)=>`<th class="${cl||""}${lbSort===k?" on":""}" onclick="lbS('${k}')">${l}${lbSort===k?(lbDir>0?" ▲":" ▼"):""}</th>`;
+  const seg=(items,cur,fn)=>`<div class="tabs">${items.map(([v,l])=>`<button class="${v===cur?"on":""}" onclick="${fn}('${v}')">${l}</button>`).join("")}</div>`;
+  const head=`<tr>${th("pos","Pos")}<th></th>${th("name","Player")}${all?c.rounds.map((r,i)=>th("r"+i,"R"+r,"rd")).join(""):th("f","F9")+th("b","B9")}${th("total","Total")}${th("prize","Prize")}</tr>`;
+  const body=rows.map(r=>`<tr class="${r.pos===1&&r.total?"lead":""}"><td class="n">${r.pos}</td><td>${avt(r.name,"sm")}</td><td><span class="pn">${esc(r.name)}</span>${all&&r.move?" "+mv(r.move):""}</td>${all?r.rd.map(v=>`<td class="rd">${v??"–"}</td>`).join(""):`<td>${r.f}</td><td>${r.b}</td>`}<td class="n">${r.total}</td><td class="${r.prize?"up":"fl"}">${r.prize?"£"+r.prize:"–"}</td></tr>`).join("");
   return `<h2>Leaderboard</h2>
-  <div class="tabs">${btn("lbSort","total","Total",lbSort)}${btn("lbSort","today","Today",lbSort)}${btn("lbSort","name","A–Z",lbSort)}</div>
-  <div class="tabs">${btn("lbTeam","","Everyone",lbTeam)}${btn("lbTeam","Highgate","Highgate",lbTeam)}${btn("lbTeam","Lodge","Lodge",lbTeam)}</div>
-  <div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Pos</th><th></th><th>Player</th>${c.rounds.map(r=>`<th class="rd">R${r}</th>`).join("")}<th class="tdy">Today</th><th>Total</th></tr>
-  ${rows.map(r=>`<tr class="${r.pos===1&&r.total?"lead":""}"><td class="n">${r.pos}</td><td>${mv(r.move)}</td><td>${teamDot(r.team)}${esc(r.name)}</td>${r.rd.map(v=>`<td class="rd">${v??"–"}</td>`).join("")}<td class="tdy">${r.today??"–"}</td><td class="n">${r.total}</td></tr>`).join("")}</table></div>
-  <p class="note">Stableford points. Arrows show movement since the previous round. Ties are split on countback: back 9, then last 6 holes, then last 3. Overall ties use round 4 total, back 9, then front 9. Daily winners are below.</p>${prizes(c)}`;
+  ${seg([["all","Overall"],...c.rounds.map(r=>[r,"R"+r])],lbRound,"lbR")}${seg([["","Everyone"],["Highgate","Highgate"],["Lodge","Lodge"]],lbTeam,"lbT")}
+  <div class="card" style="padding:4px 8px"><table>${head}${body||'<tr><td colspan="7" class="empty">No scores for this round yet.</td></tr>'}</table></div>
+  <p class="note">Tap a column heading to sort. Prize shows confirmed prizes only: ${all?"the overall prizes once round 4 is complete":"this round's prizes once every card is in"}. Ties are split on countback: back 9, then last 6 holes, then last 3. Overall ties use round 4 total, back 9, then front 9.</p>${prizes(c,all?null:lbRound)}`;
 }
-function prizes(c){return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)).map(r=>{const d=L.dayRank(r),f=L.best(r,"f","fo"),b=L.best(r,"b","bo"),w=d[0],nt=x=>x.open?" · tie, countback pending":x.tie?" · won on countback":"";
+function prizes(c,only){return c.rounds.filter(r=>D.Scores.some(s=>s.Round==r)&&(!only||r==only)).map(r=>{const d=L.dayRank(r),f=L.best(r,"f","fo"),b=L.best(r,"b","bo"),w=d[0],nt=x=>x.open?" · tie, countback pending":x.tie?" · won on countback":"";
  return `<div class="card"><b>Round ${r}</b><div class="cap">Winner: ${esc(w.name)} (${w.t})<br>Front 9: ${esc(f.name)} (${f.val})${nt(f)}<br>Back 9: ${esc(b.name)} (${b.val})${nt(b)}</div></div>`}).join("")}
 function viewCup(c){
   return `<h2>Ryder Cup</h2>${scoreboard(c)}`+D.Rounds.map(r=>{
@@ -261,7 +362,7 @@ function viewCup(c){
 }
 
 function viewPairings(c){
-  return `<h2>Pairings & tee times</h2>`+D.Rounds.map(r=>`<h3 style="font-size:19px;margin:14px 0 6px">Round ${esc(r.Round)} · ${esc(r.Course)} · ${esc(r.FirstTee)}</h3>${tees(r.Round)}`).join("");
+  return `<h2>Pairings & tee times</h2>`+D.Rounds.map(r=>`<h2>Round ${esc(r.Round)} · ${esc(r.Course)} · ${esc(r.FirstTee)}</h2>${tees(r.Round)}`).join("");
 }
 
 const fm=v=>(v<0?"−":"+")+"£"+Math.abs(v).toFixed(2);
@@ -289,7 +390,7 @@ function viewAuction(){
   ${d.lots.map(l=>`<div class="grp cap"><span>${esc(l.player)} <span>(${esc(l.bidders.join(" / "))})</span></span><span><span class="dn">£${l.price.toFixed(2)}</span>${l.pts!=null?" · "+l.pts+" pts":""}</span></div>`).join("")}
   <div style="margin-top:6px">${d.win?`<b class="up">Winner: ${esc(d.win.player)}</b> <span class="cap">owned by ${esc(d.win.bidders.join(" / "))} · <span class="up">£${(d.pot/d.win.bidders.length).toFixed(2)} each</span></span>`:`<span class="cap">Winner confirmed once every card is in.</span>`}</div></div>`).join("");
 }
-function viewMore(){return `<h2>All pages</h2>${catTiles()}`}
+function viewMore(){return `<h2>All pages</h2>${catGrid()}`}
 function viewFines(){
   const t={};D.Fines.forEach(f=>t[f.Player]=(t[f.Player]||0)+num(f.Amount));
   const b=Object.entries(t).sort((a,b)=>b[1]-a[1]),tot=b.reduce((s,x)=>s+x[1],0);
@@ -301,15 +402,22 @@ function viewComps(){
   const ld=D.LongDrive.filter(r=>/^y/i.test(r.Fairway)),best=[...ld].sort((a,b)=>num(b.Distance)-num(a.Distance))[0];
   const list=(rows,unit)=>rows.map(r=>`<div class="card grp"><div><b>${esc(r.Player)}</b><div class="cap">Round ${esc(r.Round)} · Hole ${esc(r.Hole)}</div></div><b class="num" style="font-size:22px">${esc(r.Distance)}${unit}</b></div>`).join("")||'<p class="empty">Nothing recorded yet.</p>';
   const tbl=r=>`<div class="card" style="padding:4px 8px"><table>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td>${esc(x[0])}</td><td class="n">${x[1]}</td></tr>`).join("")||'<tr><td class="empty">No wins yet.</td></tr>'}</table></div>`;
-  return `<h2>Nearest the Pin</h2>${tbl(rank(D.NearestPin))}${list(D.NearestPin,"")}
-  <!--B--><h2>Bombers (longest drive, fairway only)</h2>${best?`<p class="note">Drive of the week: ${esc(best.Player)}, ${esc(best.Distance)}</p>`:""}${tbl(rank(ld))}${list(ld,"")}
+  return `<h2>Leaderboard</h2>${tbl(rank(D.NearestPin))}<h2>Daily winners</h2>${list(D.NearestPin,"")}
+  <!--B--><h2>Leaderboard</h2>${best?`<p class="note">Drive of the week: ${esc(best.Player)}, ${esc(best.Distance)}</p>`:""}${tbl(rank(ld))}<h2>Every drive recorded</h2>${list(ld,"")}
   <p class="note">Distances show exactly as entered by the admin. Drives that missed the fairway do not count.</p>`;
 }
 
 const pickerH=()=>`<select class="pick" onchange="setMe(this.value)"><option value="">Choose your name</option>${D.Players.map(p=>`<option${p.Name===meName?" selected":""}>${esc(p.Name)}</option>`).join("")}</select>`;
 let meName="";try{meName=localStorage.getItem("me")||""}catch(e){}
 function setMe(v){meName=v;try{localStorage.setItem("me",v)}catch(e){}draw()}
-const pass=f=>`<div class="bp"><div class="bp-top"><span>${esc(f.Direction)}</span><b>${esc(f.FlightNo)}</b></div><div class="bp-mid"><div><small>From</small><b>${esc(f.Airport)}</b></div><div style="text-align:right"><small>Departs</small><b>${esc(f.Departs)}</b></div></div><div class="bp-bot"><div><small>Seat</small><b>${esc(f.Seat||"–")}</b></div><div><small>Gate</small><b>${esc(f.Gate||"TBC")}</b></div><div><small>Booking ref</small><b>${esc(f.BookingRef||"–")}</b></div></div><div class="cap" style="margin:0 14px 10px">🧳 ${esc(D.cfg.Luggage||"22kg checked golf bag + 10kg carry-on bag included")}</div>${f.PassURL?`<a class="btn" href="${esc(f.PassURL)}" target="_blank" rel="noopener">Open boarding pass</a>`:`<p class="cap">Your boarding pass appears here once online check-in opens, 48 hours before.</p>`}</div>`;
+const AIRPORTS={BHX:"Birmingham",PFO:"Paphos",LCA:"Larnaca",LGW:"London Gatwick",MAN:"Manchester",EMA:"East Midlands",LBA:"Leeds Bradford",NCL:"Newcastle",EDI:"Edinburgh",BRS:"Bristol",STN:"London Stansted",LPL:"Liverpool",GLA:"Glasgow"};
+const pass=f=>{const from=f.From||f.Airport||"",to=f.To||"";
+  return `<article class="bp"><div class="bp-top"><b>${esc(f.Airline||D.cfg.Airline||"Jet2")}</b><span>${esc(f.Direction)} · boarding pass</span></div>
+  <div class="bp-route"><div><b>${esc(from||"–")}</b><small>${esc(AIRPORTS[from]||"")}</small></div><div class="bp-plane">${ico("plane")}<span>${esc(f.FlightNo)}</span></div><div style="text-align:right"><b>${esc(to||"–")}</b><small>${esc(AIRPORTS[to]||"")}</small></div></div>
+  <div class="bp-grid">${[["Passenger",f.Player],["Date",f.Date],["Flight",f.FlightNo],["Departs",f.Departs],["Arrives",f.Arrives],["Gate",f.Gate],["Seat",f.Seat],["Booking ref",f.BookingRef]].map(([l,v])=>`<div><small>${l}</small><b>${esc(v||"TBC")}</b></div>`).join("")}</div>
+  <div class="bp-lug">🧳 ${esc(D.cfg.Luggage||"22kg checked golf bag + 10kg carry-on bag included")}</div>
+  ${f.PassImage?`<img class="passimg" src="${esc(pic(f.PassImage))}" alt="Boarding pass" loading="lazy">`:""}
+  ${f.PassURL?`<a class="btn" href="${esc(f.PassURL)}" target="_blank" rel="noopener">Open boarding pass</a>`:`<p class="bp-lug">Your boarding pass appears here once online check-in opens, 48 hours before.</p>`}</article>`};
 const myFlights=()=>D.Flights.filter(f=>f.Player===meName).map(pass).join("")||'<p class="empty">No flight details for you yet.</p>';
 function myAuction(){const m=auc().B[meName];if(!m)return `<h2>My auction</h2><p class="empty">No auction bids yet.</p>`;
   return `<h2>My auction</h2><div class="card">${Object.keys(m.rounds).sort().map(r=>{const x=m.rounds[r];return `<div style="padding:6px 0;border-top:1px solid var(--line)"><b>Round ${r}</b> <span class="cap">${x.done?"":"(result pending)"}</span>${x.lots.map(l=>`<div class="grp"><span>${esc(l.player)}<div class="cap"><span class="dn">£${l.share.toFixed(2)}</span>${l.with.length?" · with "+l.with.map(esc).join(", "):""}</div></span></div>`).join("")}${x.done?`<div class="grp"><span class="cap">Won <span class="up">£${x.win.toFixed(2)}</span></span><b class="${x.net<0?"dn":"up"}">${fm(x.net)}</b></div>`:""}</div>`}).join("")}<div class="grp" style="border-top:2px solid var(--line);padding-top:6px"><b class="dn">Total bet £${m.bet.toFixed(2)}</b><b class="${m.net<0?"dn":"up"}">${fm(m.net)}</b></div></div>`}
@@ -317,8 +425,8 @@ function viewFlights(){return `<h2>Flights</h2>${pickerH()}${meName?myFlights():
 function viewMe(c){
   const p=c.byName[meName],h=`<h2>My dashboard</h2>${pickerH()}`;if(!p)return h+'<p class="empty">Pick your name to see your flights and stats.</p>';
   const r=c.rows.find(x=>x.name===meName),fines=D.Fines.filter(f=>f.Player===meName).reduce((s,f)=>s+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===meName).length,ld=D.LongDrive.filter(x=>x.Player===meName&&/^y/i.test(x.Fairway)).length;
-  return h+`<div class="card prof">${p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:`<div class="av">${esc(p.Name.split(" ").map(w=>w[0]).join("").slice(0,2))}</div>`}<div><b style="font-size:20px">${esc(p.Name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${p.Room?" · Room "+esc(p.Room):""}</div></div></div>
-  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking")}${stat(r.total,"Points")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+(L.prizes().tot[meName]||0),"Winnings",(L.prizes().tot[meName]||0)?"up":"")}</div>
+  return h+`<div class="card prof">${avt(p.Name,"lg")}<div><b style="font-size:20px">${esc(p.Name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${p.Room?" · Room "+esc(p.Room):""}</div></div></div>
+  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+(L.prizes().tot[meName]||0),"Winnings",(L.prizes().tot[meName]||0)?"up":"")}</div>
   <h2>Rounds</h2><div class="card">${c.rounds.map(x=>{const q=c.sc[meName]?.[x];return `<div class="grp"><span>Round ${x}<div class="cap">${q?`Front 9: ${q.f} · Back 9: ${q.b}`:"Not played yet"}</div></span><b class="num" style="font-size:26px">${q?q.t:"–"}</b></div>`}).join("")}</div>${myAuction()}<h2>My flights</h2>${myFlights()}`;
 }
 function viewStats(c){
@@ -352,7 +460,7 @@ function viewHotel(){
 }
 function viewTransport(){
   const g={};D.Transport.forEach(t=>(g[t.Date]??=[]).push(t));
-  return `<h2>Transport & itinerary</h2>`+(Object.keys(g).sort().map(d=>`<h3 style="font-size:19px;margin:12px 0 6px">${fd(d,1)}</h3>`+g[d].sort((a,b)=>a.Time>b.Time?1:-1).map(t=>`<div class="card grp"><div><b>${esc(t.Type)}</b><div class="cap">${esc(t.Pickup)}${t.Destination?" → "+esc(t.Destination):""}${t.Notes?" · "+esc(t.Notes):""}</div></div><b class="num" style="font-size:22px;color:var(--sea)">${esc(t.Time)}</b></div>`).join("")).join("")||'<p class="empty">Schedule coming soon.</p>');
+  return `<h2>Transport & itinerary</h2>`+(Object.keys(g).sort().map(d=>`<h2>${fd(d,1)}</h2>`+g[d].sort((a,b)=>a.Time>b.Time?1:-1).map(t=>`<div class="card grp"><div><b>${esc(t.Type)}</b><div class="cap">${esc(t.Pickup)}${t.Destination?" → "+esc(t.Destination):""}${t.Notes?" · "+esc(t.Notes):""}</div></div><b class="num" style="font-size:22px;color:var(--sea)">${esc(t.Time)}</b></div>`).join("")).join("")||'<p class="empty">Schedule coming soon.</p>');
 }
 let phG="All";
 const up={busy:false,msg:""};
@@ -397,10 +505,33 @@ const viewPin=()=>viewComps().split("<!--B-->")[0],viewBombers=()=>viewComps().s
 /* ===== shell ===== */
 const VIEWS={home:["Home",viewHome],board:["Leaders",viewBoard],cup:["Ryder Cup",viewCup],me:["My dashboard",viewMe],more:["More",viewMore],pairs:["Pairings",viewPairings],stats:["Statistics",viewStats],format:["Format & prizes",viewFormat],courses:["Courses",viewCourses],pin:["Nearest the Pin",viewPin],bombers:["Bombers",viewBombers],prizes:["Prize money",viewPrizes],auction:["Auction",viewAuction],fines:["Wall of Shame",viewFines],awards:["Awards",viewAwards],flights:["Flights",viewFlights],hotel:["Hotel",viewHotel],transport:["Transport",viewTransport],media:["Photos",viewMedia],highlights:["Highlights",viewHighlights]};
 const NAV=["home","board","cup","me","more"],NAVI={home:"🏠",board:"🏆",cup:"🏅",me:"👤",more:"⋯"};
+const KICK={board:"Individual competition",cup:"Team competition",me:"Player",pairs:"Daily draw",stats:"Numbers",format:"How it works",courses:"Four rounds",pin:"Competition",bombers:"Longest drive",prizes:"Money",auction:"The market",fines:"The fines board",awards:"Trophy cabinet",flights:"Travel",hotel:"Travel",transport:"Travel",media:"Media centre",highlights:"Trip timeline",more:"Browse"};
+const TITLE={board:"Leaderboard",cup:"Highgate v Lodge",me:"My dashboard",pairs:"Pairings",stats:"Statistics",format:"Format & prizes",courses:"Courses",pin:"Nearest the Pin",bombers:"Bombers",prizes:"Prize money",auction:"Auction",fines:"Wall of Shame",awards:"Tour awards",flights:"Flights",hotel:"Hotel",transport:"Transport",media:"Photos & videos",highlights:"Daily highlights",more:"All pages"};
+const DUP=["Leaderboard","Ryder Cup","My dashboard","Pairings & tee times","Auction","Prize money","Wall of Shame","Trophy cabinet","Flights","Hotel","Transport & itinerary","Photos & videos","Highlights","Format & prizes","Courses","All pages"];
+const ACT={"Individual leader":["#board","Full leaderboard"],"Next up":["#pairs","All pairings"],"Latest photos":["#media","Gallery"],"Next departure":["#transport","Schedule"]};
+function panelize(k){
+  const app=document.getElementById("app");
+  if(k!=="home"){const f=[...app.children].find(e=>!e.classList.contains("demo"));
+    if(f&&f.tagName==="H2"&&DUP.includes(f.textContent))f.remove();
+    const h=document.createElement("div");h.className="pt";h.innerHTML=`<p class="kick">${KICK[k]||""}</p><h1>${esc(TITLE[k]||"")}</h1>`;
+    const d=app.querySelector(".demo");d?d.after(h):app.prepend(h)}
+  let cur=null;
+  [...app.children].forEach(e=>{
+    if(e.tagName==="H2"){const sec=document.createElement("section"),bar=document.createElement("div"),body=document.createElement("div");sec.className="panel";bar.className="pbar";body.className="pbody";
+      const key=Object.keys(ACT).find(x=>e.textContent.startsWith(x));bar.innerHTML=`<h2>${e.innerHTML}</h2>${key?`<a href="${ACT[key][0]}">${ACT[key][1]}</a>`:""}`;
+      sec.append(bar,body);e.replaceWith(sec);cur=body}
+    else if(cur&&!e.matches(".pt,.hero,.cuplink,.demo,.foot,.panel"))cur.append(e);
+    else cur=null});
+  const ft=document.createElement("p");ft.className="foot";ft.textContent="Scores update automatically every minute";app.append(ft);
+}
 function draw(){
-  c0=calc();const k=(location.hash||"#home").slice(1);const v=VIEWS[k]||VIEWS.home;
+  c0=calc();const k0=(location.hash||"#home").slice(1),k=VIEWS[k0]?k0:"home",v=VIEWS[k];
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
-  document.getElementById("nav").innerHTML=NAV.map(id=>`<a href="#${id}" class="${((VIEWS[k]?k:"home")===id||(id==="more"&&!NAV.includes(VIEWS[k]?k:"home")))?"on":""}"><span>${NAVI[id]}</span>${VIEWS[id][0].split(" ")[0]==="Ryder"?"Cup":VIEWS[id][0].split(" ")[0]==="My"?"Me":VIEWS[id][0]}</a>`).join("");
+  panelize(k);
+  const TABS=[["home","Home"],["board","Leaders"],["cup","Cup"],["me","Me"]];
+  document.getElementById("nav").innerHTML=TABS.map(([id,l])=>`<a href="#${id}" class="${k===id?"on":""}">${ico(ICON[id])}<span>${l}</span></a>`).join("")+`<button type="button" onclick="openSheet()">${ico("ellipsis")}<span>More</span></button>`;
+  document.getElementById("topnav").innerHTML=CATS[0][1].map(id=>`<a href="#${id}" class="${k===id?"on":""}">${VIEWS[id][0]}</a>`).join("")+`<button type="button" onclick="openSheet()">All pages</button>`;
+  document.getElementById("hme").innerHTML=meName?avt(meName,"sm"):ico("user-round");
   if(k==="home")weather();
 }
 async function refresh(){try{await load();if(location.hash==="#media"&&(up.busy||document.getElementById("upd")?.open||document.getElementById("upf")?.files?.length))return;draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
