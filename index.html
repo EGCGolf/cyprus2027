@@ -272,6 +272,7 @@ body.bigscreen{background:#0a1430;padding:0;overflow:hidden}body.bigscreen heade
 .sc-ctl button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:.6em;width:3.4em;height:3.4em;margin-left:.6em;cursor:pointer;opacity:.5}.sc-ctl button:hover{opacity:1}.sc-ctl .ic{width:60%;height:60%}
 .scr .hg,.scr .lg{background:none!important;border:0!important;padding:0!important}.scr .hg{color:#97cf45}.scr .lg{color:#c3c9d6}
 .pbody>.cimg{width:calc(100% - 24px)}.pdf{width:100%;height:60vh;border:0;margin-top:8px}
+.chip{display:inline-block;font:700 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;background:var(--gold);color:#3a2a00;border-radius:6px;padding:1px 7px}
 </style>
 </head>
 <body>
@@ -288,7 +289,7 @@ const API = (window.CFG && CFG.ADMIN_URL) || "https://script.google.com/macros/s
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = v => parseFloat(v) || 0;
-const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive","Announcements","Flights","Hotel","Transport","Courses","Photos","Highlights","Awards","Countback","PairScores","Itinerary","Rules","Local","Checklist","Holes"];
+const TABS = ["Config","Players","Rounds","Scores","Pairings","Matches","Auction","Fines","NearestPin","LongDrive","Announcements","Flights","Hotel","Transport","Courses","Photos","Highlights","Awards","Countback","PairScores","Layout","Itinerary","Rules","Local","Checklist","Holes"];
 let D = {};
 
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -361,7 +362,7 @@ const fmtP=n=>Number.isInteger(n)?String(n):`${Math.floor(n)}½`;
 const stat=(v,l,c,tone)=>`<div class="st ${tone||""}"><small>${l}</small><b class="num ${c||""}">${v}</b></div>`;
 const gm=t=>String(t).replace(/£[\d.]+/g,m=>`<span class="up">${m}</span>`),rm=t=>String(t).replace(/£[\d.]+/g,m=>`<span class="dn">${m}</span>`);
 const CATS=[["Tournament",["home","board","cup","pairs","me","stats","format","courses","rules"]],["Competitions",["pin","bombers","prizes","auction","fines","awards"]],["Travel",["itinerary","flights","hotel","local","checklist"]],["Trip",["souvenir","media","highlights","screen"]]];
-const catGrid=()=>CATS.map(([t,ids])=>`<div class="cat">${t}</div><div class="igrid">${ids.map(k=>`<a class="itile" href="#${k}" onclick="closeSheet()">${ico(ICON[k])}<span>${VIEWS[k][0]}</span></a>`).join("")}</div>`).join("");
+const catGrid=()=>CATS.map(([t,ids])=>[t,ids.filter(pageOn)]).filter(([t,ids])=>ids.length).map(([t,ids])=>`<div class="cat">${t}</div><div class="igrid">${ids.map(k=>`<a class="itile" href="#${k}" onclick="closeSheet()">${ico(ICON[k])}<span>${VIEWS[k][0]}</span></a>`).join("")}</div>`).join("");
 function openSheet(){const e=document.getElementById("sheet");e.innerHTML=`<div class="sheet-in"><div class="sheet-h">All pages</div>${catGrid()}</div>`;e.classList.add("on")}
 function closeSheet(){document.getElementById("sheet").classList.remove("on")}
 let wxHtml="",wxAt=0;
@@ -376,20 +377,34 @@ function photoGrid(list){return list.map(x=>{const v=/^video/i.test(x.Type||""),
   return `<div class="ph"><img src="${esc(u)}" alt="${esc(x.Caption)}" loading="lazy" data-f="${esc(full)}" data-v="${v?1:""}" onclick="openImg(this.dataset.f,this.dataset.v)">${v?"<b>▶ video</b>":""}</div>`}).join("")}
 function openImg(u,v){const l=document.getElementById("lb"),i=l.querySelector("img"),f=l.querySelector("iframe");if(v){f.src=u;f.style.display="block";i.style.display="none"}else{i.src=u;i.style.display="block";f.style.display="none";f.src=""}l.style.display="flex"}
 function closeLb(){const l=document.getElementById("lb");l.style.display="none";l.querySelector("iframe").src=""}
+const isY=v=>/^(y|yes|1|true|x|on)/i.test(String(v||"")),isN=v=>/^(n|no|0|false|off)/i.test(String(v||""));
+const HOME_DEF=["hero","souvenir","cup","leader","nextup","departure","weather","photos","announcements","itinerary","checklist"],HOME_OFF=["itinerary","checklist"],DASH_DEF=["profile","stats","rounds","matches","auction","flights","checklist","itinerary"],DASH_OFF=["checklist","itinerary"];
+function lay(){const m={page:{},home:{},dash:{}};(D.Layout||[]).forEach(r=>{const t=String(r.Type||"").toLowerCase();if(m[t]&&r.Key)m[t][r.Key]={show:!isN(r.Show),order:num(r.Order)}});return m}
+const pageOn=k=>{if(k==="transport")k="itinerary";const x=lay().page[k];return !x||x.show};
+function ordered(def,off,t){const m=lay()[t];return def.map((k,i)=>({k,show:m[k]?m[k].show:!off.includes(k),o:m[k]&&m[k].order?m[k].order:(i+1)*10})).filter(x=>x.show).sort((a,b)=>a.o-b.o).map(x=>x.k)}
+const annList=()=>[...D.Announcements].reverse().sort((a,b)=>(isY(b.Pinned)?1:0)-(isY(a.Pinned)?1:0));
+const upNext=n=>{const now=new Date(),up=itAll().map(e=>({...e,at:new Date(e.date+"T"+(e.time||"00:00"))})).filter(e=>e.at>=now).sort((a,b)=>a.at-b.at).slice(0,n);return up.length?up.map(e=>{const k=itKind(e);return `<div class="it"><b class="num">${esc(e.time||"TBC")}</b><span class="ik ${k==="Golf"?"g":""}">${ico(ICONK[k])}</span><div><b>${esc(e.title)}</b><div class="cap">${fd(e.date)}${e.where?" · "+esc(e.where):""}</div></div></div>`}).join(""):'<p class="empty">Nothing scheduled yet.</p>'};
+const ckCard=()=>{const items=D.Checklist.filter(x=>x.Item);if(!items.length)return "";const ids=items.map(x=>(x.Category||"")+"|"+x.Item),done=meName?ckLoad():[],n=ids.filter(i=>done.includes(i)).length;return `<a class="card" href="#checklist" style="display:block;text-decoration:none;color:inherit">${meName?`<b>${n} of ${items.length} done</b><div class="ht" style="margin-top:8px"><i class="H" style="width:${n/items.length*100}%"></i></div>`:`<b>Pick your name to track your checklist</b>`}</a>`};
+const closedPage=()=>`<div class="card"><b>This page isn't open yet</b><div class="cap">The organiser will switch it on at the right point in the trip. <a href="#home">Back to Home</a></div></div>`;
 function viewHome(c){
   const next=D.Rounds.find(r=>!D.Scores.some(s=>s.Round==r.Round))||D.Rounds[D.Rounds.length-1];
   const lead=[...c.rows].filter(r=>r.total>0).sort((a,b)=>a.pos-b.pos)[0];
   const dep=D.cfg.Departure||"2027-04-14",days=Math.ceil((new Date(dep+"T00:00")-new Date())/864e5),now=new Date();
   const nd=itAll().map(e=>({...e,at:new Date(e.date+"T"+(e.time||"00:00"))})).filter(e=>e.at>=now&&/Coach|Flight/.test(itKind(e))).sort((a,b)=>a.at-b.at)[0];
-  const ann=[...D.Announcements].reverse().slice(0,3),ph=[...D.Photos].reverse().slice(0,6);
-  return `<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h1>Cyprus Golf Tour</h1><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>
-  ${souDone()?`<a class="card sou" href="#souvenir">${ico("book-open")}<div><b>Tour souvenir</b><div class="cap">The full story of the week, now open</div></div></a>`:""}<a class="cuplink" href="#cup">${scoreboard(c)}</a>
-  <h2>Individual leader</h2>${lead?`<a class="card lead-card" href="#board">${avt(lead.name,"lg")}<div><b>${esc(lead.name)}</b><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div></div><div class="pts"><b class="num">${lead.total}</b><small>points</small></div></a>`:`<p class="empty">Scores arrive after round 1.</p>`}
-  <h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}
-  <h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.title)} · ${esc(nd.time||"TBC")}</b> <span class="cap">${fd(nd.date)}</span><div class="cap">${esc(nd.where)}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>
-  <h2>Weather</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>
-  <h2>Latest photos</h2>${ph.length?`<div class="photos">${photoGrid(ph)}</div>`:`<p class="empty">No photos yet. They'll appear here as soon as the first one is added.</p>`}
-  <h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b><div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}`;
+  const ann=annList().slice(0,3),ph=[...D.Photos].reverse().slice(0,6);
+  const B={
+   hero:`<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h1>Cyprus Golf Tour</h1><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>`,
+   souvenir:souDone()&&pageOn("souvenir")?`<a class="card sou" href="#souvenir">${ico("book-open")}<div><b>Tour souvenir</b><div class="cap">The full story of the week, now open</div></div></a>`:"",
+   cup:pageOn("cup")?`<a class="cuplink" href="#cup">${scoreboard(c)}</a>`:`<div class="cuplink">${scoreboard(c)}</div>`,
+   leader:`<h2>Individual leader</h2>${lead?`<a class="card lead-card" href="#board">${avt(lead.name,"lg")}<div><b>${esc(lead.name)}</b><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div></div><div class="pts"><b class="num">${lead.total}</b><small>points</small></div></a>`:`<p class="empty">Scores arrive after round 1.</p>`}`,
+   nextup:`<h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}`,
+   departure:`<h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.title)} · ${esc(nd.time||"TBC")}</b> <span class="cap">${fd(nd.date)}</span><div class="cap">${esc(nd.where)}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>`,
+   weather:`<h2>Weather</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>`,
+   photos:`<h2>Latest photos</h2>${ph.length?`<div class="photos">${photoGrid(ph)}</div>`:`<p class="empty">No photos yet. They'll appear here as soon as the first one is added.</p>`}`,
+   announcements:`<h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b>${isY(a.Pinned)?' <span class="chip">Pinned</span>':""}<div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}`,
+   itinerary:`<h2>Coming up</h2>${upNext(3)}`,
+   checklist:ckCard()?`<h2>Trip checklist</h2>${ckCard()}`:""};
+  return ordered(HOME_DEF,HOME_OFF,"home").map(k=>B[k]||"").join("\n  ");
 }
 let lbRound="all",lbSort="pos",lbDir=1,lbTeam="";
 function lbS(k){if(lbSort===k)lbDir=-lbDir;else{lbSort=k;lbDir=(k==="name"||k==="pos")?1:-1}draw()}
@@ -492,11 +507,8 @@ function playerPage(c,name,own){
   const M=matchStats().pl[name]||{w:0,d:0,l:0},A=auc().B[name],net=A?A.net:0,win=L.prizes().tot[name]||0;
   const fines=D.Fines.filter(f=>f.Player===name).reduce((t,f)=>t+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===name).length,ld=D.LongDrive.filter(x=>x.Player===name&&/^y/i.test(x.Fairway)).length,bought=D.Auction.filter(a=>a.Player===name).length;
   const mx=Math.max(40,...D.Scores.map(x=>num(x.StablefordF9)+num(x.StablefordB9))),mine=D.Matches.filter(m=>m.Highgate.split(" & ").includes(name)||m.Lodge.split(" & ").includes(name));
-  return `<div class="card prof">${avt(name,"lg")}<div><b style="font-size:20px">${esc(name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${own&&p.Room?" · Room "+esc(p.Room):""}</div></div></div>
-  <div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat(has?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–","Average")}${stat(has?Math.max(...vals):"–","Best round")}${stat(has?Math.min(...vals):"–","Worst round")}${stat(`${M.w}-${M.d}-${M.l}`,"Cup record")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat("£"+win,"Winnings",win?"up":"")}${stat(A?fm(net):"–","Auction",A?(net<0?"dn":"up"):"")}${stat(bought,"Bought")}</div>
-  <h2>Points by round</h2>${c.rounds.map(x=>{const q=sc[x];return `<div class="hb"><span class="hl">R${x}${q?` · ${q.f}/${q.b}`:""}</span><div class="ht"><i class="${p.Team[0]}" style="width:${q?q.t/mx*100:0}%"></i></div><b>${q?q.t:"–"}</b></div>`}).join("")}
-  ${mine.length?`<h2>Ryder Cup matches</h2>${mine.map(m=>{const h=m.Highgate.split(" & ").includes(name),res=!m.Result?"":m.Result==="H"?(h?"w":"l"):m.Result==="L"?(h?"l":"w"):"d";return `<div class="card grp"><div><span style="font-weight:700">Round ${esc(m.Round)}</span><div class="cap">v ${esc(h?m.Lodge:m.Highgate)}</div></div><span class="chip ${res}">${{w:"Won",l:"Lost",d:"Halved"}[res]||"To play"}</span></div>`}).join("")}`:""}
-  ${own?`${myAuction()}<h2>My flights</h2>${myFlights()}`:""}`;
+  const B={profile:`<div class="card prof">${avt(name,"lg")}<div><b style="font-size:20px">${esc(name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${own&&p.Room?" · Room "+esc(p.Room):""}</div></div></div>`,stats:`<div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat(has?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–","Average")}${stat(has?Math.max(...vals):"–","Best round")}${stat(has?Math.min(...vals):"–","Worst round")}${stat(`${M.w}-${M.d}-${M.l}`,"Cup record")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat("£"+win,"Winnings",win?"up":"")}${stat(A?fm(net):"–","Auction",A?(net<0?"dn":"up"):"")}${stat(bought,"Bought")}</div>`,rounds:`<h2>Points by round</h2>${c.rounds.map(x=>{const q=sc[x];return `<div class="hb"><span class="hl">R${x}${q?` · ${q.f}/${q.b}`:""}</span><div class="ht"><i class="${p.Team[0]}" style="width:${q?q.t/mx*100:0}%"></i></div><b>${q?q.t:"–"}</b></div>`}).join("")}`,matches:`${mine.length?`<h2>Ryder Cup matches</h2>${mine.map(m=>{const h=m.Highgate.split(" & ").includes(name),res=!m.Result?"":m.Result==="H"?(h?"w":"l"):m.Result==="L"?(h?"l":"w"):"d";return `<div class="card grp"><div><span style="font-weight:700">Round ${esc(m.Round)}</span><div class="cap">v ${esc(h?m.Lodge:m.Highgate)}</div></div><span class="chip ${res}">${{w:"Won",l:"Lost",d:"Halved"}[res]||"To play"}</span></div>`}).join("")}`:""}`,auction:own?myAuction():"",flights:own?`<h2>My flights</h2>${myFlights()}`:"",checklist:own&&ckCard()?`<h2>Trip checklist</h2>${ckCard()}`:"",itinerary:own?`<h2>Coming up</h2>${upNext(3)}`:""};
+  return (own?ordered(DASH_DEF,DASH_OFF,"dash"):["profile","stats","rounds","matches"]).map(k=>B[k]||"").join("\n  ");
 }
 function viewCourse(c){
   const R=D.Rounds.find(x=>x.Round==routeArg);if(!R)return `<p class="empty">Round not found.</p>`;
@@ -785,7 +797,7 @@ function scrSlides(c){
   if(bs.length)S.push([`Auction · £${A.total.toFixed(0)} bet`,`<div class="sc-lb"><div>${bs.map(([n,m],i)=>`<div class="sc-r"><b class="p">${i+1}</b><span class="nm">${esc(n)}</span><b class="pt ${m.net<0?"dn":"up"}">${fm(m.net)}</b></div>`).join("")}</div></div>`]);
   const ph=[...D.Photos].filter(x=>!/^video/i.test(x.Type||"")).reverse().slice(0,4);
   if(ph.length)S.push(["Latest photos",`<div class="sc-ph">${ph.map(x=>`<img src="${esc(pic(x.URL))}" alt="">`).join("")}</div>`]);
-  const an=[...D.Announcements].reverse()[0];if(an)S.push(["Announcement",`<div class="sc-an"><b>${esc(an.Title)}</b><p>${esc(an.Text)}</p></div>`]);
+  const an=annList()[0];if(an)S.push(["Announcement",`<div class="sc-an"><b>${esc(an.Title)}</b><p>${esc(an.Text)}</p></div>`]);
   return S;
 }
 function viewScreen(c){
@@ -809,7 +821,7 @@ const NAV=["home","board","cup","me","more"],NAVI={home:"🏠",board:"🏆",cup:
 const KICK={board:"Individual competition",cup:"Team competition",me:"Player",pairs:"Daily draw",stats:"Numbers",format:"How it works",courses:"Four rounds",pin:"Competition",bombers:"Longest drive",prizes:"Money",auction:"The market",fines:"The fines board",awards:"Trophy cabinet",flights:"Travel",hotel:"Travel",transport:"Travel",itinerary:"Day by day",rules:"Fair play",local:"While you're there",checklist:"Before you go",media:"Media centre",highlights:"Trip timeline",souvenir:"End of tour",more:"Browse"};
 const TITLE={board:"Leaderboard",cup:"Highgate v Lodge",me:"My dashboard",pairs:"Pairings",stats:"Statistics",format:"Format & prizes",courses:"Courses",pin:"Nearest the Pin",bombers:"Bombers",prizes:"Prize money",auction:"Auction",fines:"Wall of Shame",awards:"Tour awards",flights:"Flights",hotel:"Hotel",transport:"Itinerary",itinerary:"Itinerary",rules:"Rules",local:"Local info",checklist:"Trip checklist",media:"Photos & videos",highlights:"Daily highlights",souvenir:"Tour souvenir",more:"All pages"};
 const DUP=["Leaderboard","Ryder Cup","My dashboard","Pairings & tee times","Auction","Prize money","Wall of Shame","Trophy cabinet","Flights","Hotel","Transport & itinerary","Itinerary","Rules","Local info","Trip checklist","Tour souvenir","Photos & videos","Highlights","Format & prizes","Courses","All pages"];
-const ACT={"Individual leader":["#board","Full leaderboard"],"Next up":["#pairs","All pairings"],"Latest photos":["#media","Gallery"],"Next departure":["#itinerary","Itinerary"]};
+const ACT={"Individual leader":["#board","Full leaderboard"],"Next up":["#pairs","All pairings"],"Latest photos":["#media","Gallery"],"Next departure":["#itinerary","Itinerary"],"Coming up":["#itinerary","Itinerary"],"Trip checklist":["#checklist","Open"]};
 function panelize(k){
   const app=document.getElementById("app");
   if(k!=="home"){const f=[...app.children].find(e=>!e.classList.contains("demo"));
@@ -826,13 +838,13 @@ function panelize(k){
   const ft=document.createElement("p");ft.className="foot";ft.textContent="Scores update automatically every minute";app.append(ft);
 }
 function draw(){
-  c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
+  D.Photos=(D.Photos||[]).filter(x=>!isY(x.Hidden));c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
   document.body.classList.toggle("bigscreen",k==="screen");if(k==="screen"){document.getElementById("app").innerHTML=viewScreen(c0);scrStart();return}scrStop();
-  document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+v[1](c0);
+  document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+((k!=="home"&&k!=="more"&&!pageOn(k==="player"?"board":k==="course"?"courses":k))?closedPage():v[1](c0));
   panelize(k);
-  const TABS=[["home","Home"],["board","Leaders"],["cup","Cup"],["me","Me"]];
+  const TABS=[["home","Home"],["board","Leaders"],["cup","Cup"],["me","Me"]].filter(([id])=>pageOn(id));document.getElementById("nav").style.gridTemplateColumns=`repeat(${TABS.length+1},1fr)`;
   document.getElementById("nav").innerHTML=TABS.map(([id,l])=>`<a href="#${id}" class="${k===id?"on":""}">${ico(ICON[id])}<span>${l}</span></a>`).join("")+`<button type="button" onclick="openSheet()">${ico("ellipsis")}<span>More</span></button>`;
-  document.getElementById("topnav").innerHTML=CATS[0][1].map(id=>`<a href="#${id}" class="${k===id?"on":""}">${VIEWS[id][0]}</a>`).join("")+`<button type="button" onclick="openSheet()">All pages</button>`;
+  document.getElementById("topnav").innerHTML=CATS[0][1].filter(pageOn).map(id=>`<a href="#${id}" class="${k===id?"on":""}">${VIEWS[id][0]}</a>`).join("")+`<button type="button" onclick="openSheet()">All pages</button>`;
   document.getElementById("hme").innerHTML=meName?avt(meName,"sm"):ico("user-round");
   if(k==="home")weather();
   if(k!=="souvenir")clearInterval(souTimer);
