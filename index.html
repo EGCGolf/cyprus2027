@@ -271,6 +271,7 @@ body.bigscreen{background:#0a1430;padding:0;overflow:hidden}body.bigscreen heade
 .sc-foot{display:flex;justify-content:space-between;align-items:center}.sc-dots i{display:inline-block;width:1em;height:1em;border-radius:50%;background:rgba(255,255,255,.25);margin-right:.7em}.sc-dots i.on{background:#97cf45}
 .sc-ctl button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:.6em;width:3.4em;height:3.4em;margin-left:.6em;cursor:pointer;opacity:.5}.sc-ctl button:hover{opacity:1}.sc-ctl .ic{width:60%;height:60%}
 .scr .hg,.scr .lg{background:none!important;border:0!important;padding:0!important}.scr .hg{color:#97cf45}.scr .lg{color:#c3c9d6}
+.pbody>.cimg{width:calc(100% - 24px)}.pdf{width:100%;height:60vh;border:0;margin-top:8px}
 </style>
 </head>
 <body>
@@ -504,11 +505,15 @@ function viewCourse(c){
   return `${K.Image?`<img class="cimg" src="${esc(pic(K.Image))}" alt="">`:""}
   <div class="stats">${stat(K.Par||"–","Par")}${stat(K.Yards||"–","Yards")}${stat(esc(R.FirstTee),"First tee")}</div>
   <div class="card"><b>${esc(RULE[R.Round]||R.Format)}</b><div class="cap">${[R.Date&&fd(R.Date,1),K.Tees].filter(Boolean).map(esc).join(" · ")}</div>${K.Notes?`<p>${esc(K.Notes)}</p>`:""}${K.MapURL?`<a class="btn" href="${esc(K.MapURL)}" target="_blank" rel="noopener">Course map</a>`:""}</div>
-  <h2>Course guide</h2>${(()=>{const H=D.Holes.filter(h=>h.Round==R.Round).sort((a,b)=>num(a.Hole)-num(b.Hole));if(!H.length)return '<p class="empty">Hole-by-hole guide coming soon.</p>';
-    const sum=(a,k)=>a.reduce((t,h)=>t+num(h[k]),0),tr=(l,a)=>`<tr class="sub"><td class="n">${l}</td><td>${sum(a,"Par")}</td><td>${sum(a,"Yards")}</td><td></td></tr>`;
-    const out=H.filter(h=>num(h.Hole)<=9),inn=H.filter(h=>num(h.Hole)>9),row=h=>`<tr><td class="n">${esc(h.Hole)}</td><td>${esc(h.Par)}</td><td>${esc(h.Yards)}</td><td>${esc(h.SI)}</td></tr>`;
-    const tips=H.filter(h=>h.Tip);
-    return `<div class="card" style="padding:4px 8px"><table><tr><th>Hole</th><th>Par</th><th>Yards</th><th>SI</th></tr>${out.map(row).join("")}${out.length?tr("Out",out):""}${inn.map(row).join("")}${inn.length?tr("In",inn):""}${H.length>9?tr("Total",H):""}</table></div>${tips.length?`<div class="card">${tips.map(h=>`<div class="li" style="padding:8px 0"><div><b>Hole ${esc(h.Hole)}</b><div class="cap">${esc(h.Tip)}</div></div></div>`).join("")}</div>`:""}`})()}
+  <h2>Scorecard</h2>${(()=>{const u=(K.Scorecard||"").trim(),H=D.Holes.filter(h=>h.Round==R.Round).sort((a,b)=>num(a.Hole)-num(b.Hole));let out="";
+    if(u){const dm=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/.exec(u),isImg=/\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(u);
+      if(dm)out+=`<img class="cimg" src="${esc(pic(u).replace("w1200","w1600"))}" alt="Scorecard" data-f="https://drive.google.com/file/d/${dm[1]}/preview" data-v="1" onclick="openImg(this.dataset.f,this.dataset.v)">`;
+      else if(isImg)out+=`<img class="cimg" src="${esc(u)}" alt="Scorecard" data-f="${esc(u)}" data-v="" onclick="openImg(this.dataset.f,this.dataset.v)">`;
+      else out+=`<details class="card"><summary>Preview here</summary><iframe class="pdf" src="https://docs.google.com/viewer?url=${encodeURIComponent(u)}&embedded=true" title="Scorecard"></iframe></details>`;
+      out+=`<a class="btn" style="margin:12px" href="${esc(u)}" target="_blank" rel="noopener">Open scorecard</a>`}
+    if(H.length){const sum=(a,k)=>a.reduce((t,h)=>t+num(h[k]),0),tr=(l,a)=>`<tr class="sub"><td class="n">${l}</td><td>${sum(a,"Par")}</td><td>${sum(a,"Yards")}</td><td></td></tr>`,out9=H.filter(h=>num(h.Hole)<=9),in9=H.filter(h=>num(h.Hole)>9),row=h=>`<tr><td class="n">${esc(h.Hole)}</td><td>${esc(h.Par)}</td><td>${esc(h.Yards)}</td><td>${esc(h.SI)}</td></tr>`;
+      out+=`<div class="card" style="padding:4px 8px"><table><tr><th>Hole</th><th>Par</th><th>Yards</th><th>SI</th></tr>${out9.map(row).join("")}${out9.length?tr("Out",out9):""}${in9.map(row).join("")}${in9.length?tr("In",in9):""}${H.length>9?tr("Total",H):""}</table></div>`}
+    return out||'<p class="empty">Scorecard coming soon.</p>'})()}
   <h2>Daily results</h2>${rank.length?`<div class="card" style="padding:4px 8px"><table><tr><th>Pos</th><th></th><th>Player</th><th>F9</th><th>B9</th><th>Total</th></tr>${rank.map(x=>`<tr><td class="n">${x.pos}</td><td>${avt(x.name,"sm")}</td><td>${pLink(x.name,"pn")}</td><td>${x.f}</td><td>${x.b}</td><td class="n">${x.t}</td></tr>`).join("")}</table></div>`:`<p class="empty">Results appear once the round is played.</p>`}
   <h2>Team matches</h2>${ms.length?`<div class="card">${ms.map(mrow).join("")}</div>`:`<p class="empty">Matches not set yet.</p>`}
   <div class="tabs">${D.Rounds.map(x=>`<button class="${x.Round===R.Round?"on":""}" onclick="location.hash='#course/${esc(x.Round)}'">R${esc(x.Round)}</button>`).join("")}</div>`;
