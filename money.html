@@ -74,7 +74,7 @@ let D={},tab="Overview",flt="all",opn=-1;
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
  row.push(c);r.push(row);const h=r.shift().map(s=>s.trim());return r.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])))}
-async function load(){await Promise.all(TABS.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}&_=${Date.now()}`);D[t]=csv(await r.text())}catch(e){D[t]=[]}}));D.cfg=Object.fromEntries((D.Config||[]).map(r=>[r.Key,r.Value]))}
+async function load(){await Promise.all(TABS.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}&_=${Date.now()}`);D[t]=csv(await r.text())}catch(e){D[t]=[]}}));D.Accounts=(D.Accounts||[]).filter(x=>"TripCost" in x&&x.Player);D.Payments=(D.Payments||[]).filter(x=>"Amount" in x&&x.Player&&!("TripCost" in x));D.Notices=(D.Notices||[]).filter(x=>"Message" in x&&"Player" in x);D.cfg=Object.fromEntries((D.Config||[]).map(r=>[r.Key,r.Value]))}
 function toast(m,bad){const t=$("toast");t.textContent=m;t.className=bad?"bad":"";t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
 async function api(tabName,action,rows){
   if(!$("key").value){$("kd").open=true;toast("Enter the treasurer key",1);return false}

@@ -273,6 +273,10 @@ body.bigscreen{background:#0a1430;padding:0;overflow:hidden}body.bigscreen heade
 .scr .hg,.scr .lg{background:none!important;border:0!important;padding:0!important}.scr .hg{color:#97cf45}.scr .lg{color:#c3c9d6}
 .pbody>.cimg{width:calc(100% - 24px)}.pdf{width:100%;height:60vh;border:0;margin-top:8px}
 .chip{display:inline-block;font:700 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;background:var(--gold);color:#3a2a00;border-radius:6px;padding:1px 7px}
+.avt.logo{background:#fff!important;padding:3px}.avt.logo img{object-fit:contain}.avpair{display:flex;gap:10px;align-items:center}
+.notice{background:#fff3cd;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:14px;color:#3a2a00}.notice div+div{border-top:1px solid rgba(0,0,0,.1);margin-top:8px;padding-top:8px}.notice p{margin:4px 0;font-size:16px}.notice small{opacity:.7}
+.lockp input,.pp input{width:100%;margin:6px 0;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff}
+.pp label{display:block;font-weight:600;font-size:14px;margin-top:10px}.pp label small{font-weight:400;color:var(--mute)}.chk{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}.chk input{width:22px;height:22px;min-height:0;margin:0}
 </style>
 </head>
 <body>
@@ -357,7 +361,9 @@ const IC={"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <pa
 const ico=(n,c)=>`<svg class="ic ${c||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
 const ICON={home:"house",board:"list-ordered",cup:"swords",pairs:"calendar-clock",me:"user-round",stats:"chart-no-axes-column",format:"scroll-text",courses:"map-pinned",pin:"crosshair",bombers:"rocket",prizes:"banknote",auction:"gavel",fines:"siren",awards:"award",flights:"plane",hotel:"bed-double",transport:"bus",itinerary:"route",rules:"clipboard-check",local:"life-buoy",checklist:"list-checks",souvenir:"book-open",screen:"tv",media:"camera",highlights:"newspaper"};
 const initials=n=>String(n).split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
-const avt=(name,sz)=>{const p=(D.Players||[]).find(x=>x.Name===name),t=p?p.Team[0]:"";return `<span class="avt ${sz||""} t-${t}">${p&&p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:esc(initials(name))}</span>`};
+const teamLogo=t=>{const u=(D.cfg&&D.cfg[t+"Logo"])||(window.CFG&&CFG[t+"Logo"])||"";return u?pic(u).replace("w1200","w300"):""};
+const avt=(name,sz)=>{const p=(D.Players||[]).find(x=>x.Name===name),t=p?p.Team[0]:"",lg=p?teamLogo(p.Team):"";return `<span class="avt ${sz||""} t-${t}${lg?" logo":""}">${lg?`<img src="${esc(lg)}" alt="${esc(p.Team)} logo">`:esc(initials(name))}</span>`};
+const ownAvt=name=>{const p=(D.Players||[]).find(x=>x.Name===name),t=p?p.Team[0]:"",lg=p?teamLogo(p.Team):"";return `<span class="avpair"><span class="avt lg t-${t}">${p&&p.Photo?`<img src="${esc(pic(p.Photo))}" alt="">`:esc(initials(name))}</span>${lg?`<span class="avt lg t-${t} logo"><img src="${esc(lg)}" alt="${esc(p.Team)} logo"></span>`:""}</span>`};
 const fmtP=n=>Number.isInteger(n)?String(n):`${Math.floor(n)}½`;
 const stat=(v,l,c,tone)=>`<div class="st ${tone||""}"><small>${l}</small><b class="num ${c||""}">${v}</b></div>`;
 const gm=t=>String(t).replace(/£[\d.]+/g,m=>`<span class="up">${m}</span>`),rm=t=>String(t).replace(/£[\d.]+/g,m=>`<span class="dn">${m}</span>`);
@@ -378,13 +384,58 @@ function photoGrid(list){return list.map(x=>{const v=/^video/i.test(x.Type||""),
 function openImg(u,v){const l=document.getElementById("lb"),i=l.querySelector("img"),f=l.querySelector("iframe");if(v){f.src=u;f.style.display="block";i.style.display="none"}else{i.src=u;i.style.display="block";f.style.display="none";f.src=""}l.style.display="flex"}
 function closeLb(){const l=document.getElementById("lb");l.style.display="none";l.querySelector("iframe").src=""}
 const isY=v=>/^(y|yes|1|true|x|on)/i.test(String(v||"")),isN=v=>/^(n|no|0|false|off)/i.test(String(v||""));
-const HOME_DEF=["hero","souvenir","cup","leader","nextup","departure","weather","photos","announcements","itinerary","checklist"],HOME_OFF=["itinerary","checklist"],DASH_DEF=["profile","stats","rounds","matches","auction","flights","checklist","itinerary"],DASH_OFF=["checklist","itinerary"];
+const HOME_DEF=["hero","notice","souvenir","cup","leader","nextup","departure","weather","photos","announcements","itinerary","checklist"],HOME_OFF=["itinerary","checklist"],DASH_DEF=["profile","notice","account","passport","stats","rounds","matches","auction","flights","checklist","itinerary"],DASH_OFF=["checklist","itinerary"];
 function lay(){const m={page:{},home:{},dash:{}};(D.Layout||[]).forEach(r=>{const t=String(r.Type||"").toLowerCase();if(m[t]&&r.Key)m[t][r.Key]={show:!isN(r.Show),order:num(r.Order)}});return m}
-const pageOn=k=>{if(k==="transport")k="itinerary";const x=lay().page[k];return !x||x.show};
+const PAGE_OFF=["pin","bombers"];
+const pageOn=k=>{if(k==="transport")k="itinerary";const x=lay().page[k];return x?x.show:!PAGE_OFF.includes(k)};
 function ordered(def,off,t){const m=lay()[t];return def.map((k,i)=>({k,show:m[k]?m[k].show:!off.includes(k),o:m[k]&&m[k].order?m[k].order:(i+1)*10})).filter(x=>x.show).sort((a,b)=>a.o-b.o).map(x=>x.k)}
 const annList=()=>[...D.Announcements].reverse().sort((a,b)=>(isY(b.Pinned)?1:0)-(isY(a.Pinned)?1:0));
 const upNext=n=>{const now=new Date(),up=itAll().map(e=>({...e,at:new Date(e.date+"T"+(e.time||"00:00"))})).filter(e=>e.at>=now).sort((a,b)=>a.at-b.at).slice(0,n);return up.length?up.map(e=>{const k=itKind(e);return `<div class="it"><b class="num">${esc(e.time||"TBC")}</b><span class="ik ${k==="Golf"?"g":""}">${ico(ICONK[k])}</span><div><b>${esc(e.title)}</b><div class="cap">${fd(e.date)}${e.where?" · "+esc(e.where):""}</div></div></div>`}).join(""):'<p class="empty">Nothing scheduled yet.</p>'};
 const ckCard=()=>{const items=D.Checklist.filter(x=>x.Item);if(!items.length)return "";const ids=items.map(x=>(x.Category||"")+"|"+x.Item),done=meName?ckLoad():[],n=ids.filter(i=>done.includes(i)).length;return `<a class="card" href="#checklist" style="display:block;text-decoration:none;color:inherit">${meName?`<b>${n} of ${items.length} done</b><div class="ht" style="margin-top:8px"><i class="H" style="width:${n/items.length*100}%"></i></div>`:`<b>Pick your name to track your checklist</b>`}</a>`};
+const m0=v=>"£"+(Math.round(v*100)/100).toFixed(2).replace(/\.00$/,"");
+/* ----- private section (trip account, notices, passport): unlocked with a PIN checked on the server ----- */
+let acc={loaded:false,busy:false,tried:false,dead:false,err:"",data:null,msg:"",mem:""};
+const accReset=()=>{acc={loaded:false,busy:false,tried:false,dead:false,err:"",data:null,msg:"",mem:""}};
+const tokKey=()=>"tok:"+meName;
+const getTok=()=>{try{return localStorage.getItem(tokKey())||acc.mem}catch(e){return acc.mem}};
+const putTok=(t,keep)=>{acc.mem=t;try{if(keep&&t)localStorage.setItem(tokKey(),t);else localStorage.removeItem(tokKey())}catch(e){}};
+async function pub(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)}),t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("The server did not answer properly")}}
+async function accLoad(){const t=getTok();if(!t||acc.busy)return;acc.busy=true;acc.tried=true;try{const j=await pub({action:"me",token:t});if(j.ok){acc.data=j.data;acc.loaded=true}else{putTok("",false);acc.dead=true}}catch(e){acc.err="Could not check your PIN just now."}acc.busy=false;draw()}
+async function accUnlock(){const pin=(document.getElementById("pinIn").value||"").trim(),keep=document.getElementById("pinKeep").checked;if(!pin){acc.err="Enter your PIN";draw();return}acc.busy=true;acc.err="";draw();
+  try{const j=await pub({action:"unlock",player:meName,pin});if(j.ok){acc.data=j.data;acc.loaded=true;acc.dead=false;putTok(j.token,keep)}else acc.err=j.error||"That did not work"}catch(e){acc.err="Could not reach the server. Check your signal."}acc.busy=false;draw()}
+function accLock(){putTok("",false);accReset();draw()}
+const dashHas=k=>ordered(DASH_DEF,DASH_OFF,"dash").includes(k);
+const lockPanel=()=>`<div class="card lockp"><b>🔒 Private section</b><p class="cap">Your trip account and passport details are protected. Enter your PIN: your date of birth as DDMMYYYY (for example 15031975), unless the organiser has given you a different one.</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Your PIN" onkeydown="if(event.key==='Enter')accUnlock()"><label class="chk"><input type="checkbox" id="pinKeep" checked> Remember me on this phone</label><button type="button" class="btn" style="width:100%;border:0" onclick="accUnlock()"${acc.busy?" disabled":""}>${acc.busy?"Checking…":"Unlock"}</button>${acc.err?`<p class="cap dn">${esc(acc.err)}</p>`:""}</div>`;
+const privateGate=()=>`<h2>Private</h2>${getTok()&&!acc.dead&&!acc.loaded&&!acc.err?'<p class="empty">Checking…</p>':lockPanel()}`;
+const lockLink=()=>`<p class="cap"><a href="#me" onclick="accLock();return false">Lock this section</a></p>`;
+function acct(){const d=acc.data;if(!d||!d.account)return null;const A=d.account,items=[["Trip",num(A.TripCost)],["Flights",num(A.Flights)]];if(num(A.Adjustment))items.push([A.Note||"Adjustment",num(A.Adjustment)]);
+  const total=items.reduce((t,x)=>t+x[1],0),pays=[...(d.payments||[])].sort((a,b)=>String(a.Date).localeCompare(String(b.Date))),paid=pays.reduce((t,x)=>t+num(x.Amount),0);return{items,total,pays,paid,out:Math.round((total-paid)*100)/100}}
+const noticesFor=()=>acc.data?(acc.data.notices||[]).filter(n=>n.Message&&!/^clear/i.test(n.Status||"")).reverse():[];
+const noticeBlock=()=>{const ns=noticesFor();return ns.length?`<div class="notice">${ns.map(n=>`<div><b>A note for you</b><p>${esc(n.Message)}</p><small>${esc(n.Date||"")}</small></div>`).join("")}</div>`:""};
+function accountBlock(){
+  if(!acc.loaded)return privateGate();
+  const a=acct(),due=D.cfg.PaymentDue;
+  if(!a)return `<h2>Trip account</h2><div class="card"><b>Your account isn't set up yet</b><div class="cap">The treasurer will add it shortly.</div></div>${lockLink()}`;
+  return `<h2>Trip account</h2><p class="cap">Your trip and flights only. Betting, fines and prizes are separate.</p><div class="stats">${stat(m0(a.total),"Trip total")}${stat(m0(a.paid),"Paid",a.paid?"up":"")}${stat(a.out>0?m0(a.out):"£0","Still to pay",a.out>0?"dn":"up")}</div>
+  <div class="card">${a.out>0?`<b class="dn">${m0(a.out)} still to pay</b>${due?`<div class="cap">Please pay by ${fd(due,1)}</div>`:""}`:`<b class="up">All paid. Thank you!</b>`}${D.cfg.PayInstructions?`<p class="cap">${esc(D.cfg.PayInstructions)}</p>`:""}</div>
+  <div class="card">${a.items.map(([l,v])=>`<div class="grp cap"><span>${esc(l)}</span><span>${v<0?"−":""}${m0(Math.abs(v))}</span></div>`).join("")}</div>
+  ${a.pays.length?`<div class="card"><b>Payments received</b>${a.pays.map(p=>`<div class="grp cap"><span>${esc(p.Date?fd(p.Date):"")}${p.Method?" · "+esc(p.Method):""}</span><b class="up">${m0(num(p.Amount))}</b></div>`).join("")}</div>`:""}${lockLink()}`;
+}
+function passportBlock(){
+  if(!acc.loaded)return dashHas("account")?"":privateGate();
+  const P=acc.data.passport||{},done=!!P.PassportNumber;
+  return `<h2>Passport details</h2><p class="cap">${done?"We have your details. Please check them and update anything that is wrong.":"Please add your passport details so flights can be booked. Only the organiser can see them."}</p><div class="card pp">
+  <label>Full name, as shown on your passport (include middle names)<input id="pp_name" value="${esc(P.FullName||"")}" autocomplete="off"></label>
+  <label>Date of birth<input id="pp_dob" type="date" value="${esc(P.DOB||"")}"></label>
+  <label>Passport number<input id="pp_num" value="${esc(P.PassportNumber||"")}" autocapitalize="characters" autocomplete="off"></label>
+  <label>Passport expiry date<input id="pp_exp" type="date" value="${esc(P.Expiry||"")}"></label>
+  <label>Nationality <small>(leave blank if English)</small><input id="pp_nat" value="${esc(P.Nationality||"")}" autocomplete="off"></label>
+  <button type="button" class="btn" style="width:100%;border:0;margin-top:10px" onclick="ppSave()">${done?"Save changes":"Submit details"}</button>
+  ${acc.msg?`<p class="cap up">${esc(acc.msg)}</p>`:""}${P.Updated?`<p class="cap">Last updated ${esc(P.Updated)}</p>`:""}<p class="cap">Stored privately and used only for booking the trip.</p></div>${dashHas("account")?"":lockLink()}`;
+}
+async function ppSave(){const g=i=>(document.getElementById(i).value||"").trim(),f={FullName:g("pp_name"),DOB:g("pp_dob"),PassportNumber:g("pp_num"),Expiry:g("pp_exp"),Nationality:g("pp_nat")};
+  if(!f.FullName||!f.DOB||!f.PassportNumber||!f.Expiry){acc.msg="";alert("Please fill in your full name, date of birth, passport number and expiry date.");return}
+  try{const j=await pub({action:"savePassport",token:getTok(),fields:f});if(j.ok){acc.data.passport=j.passport;acc.msg="Saved. Thank you!"}else if(j.expired){putTok("",false);accReset();acc.err="Please unlock again."}else alert(j.error||"That did not save")}catch(e){alert("Could not reach the server. Check your signal and try again.")}draw()}
 const closedPage=()=>`<div class="card"><b>This page isn't open yet</b><div class="cap">The organiser will switch it on at the right point in the trip. <a href="#home">Back to Home</a></div></div>`;
 function viewHome(c){
   const next=D.Rounds.find(r=>!D.Scores.some(s=>s.Round==r.Round))||D.Rounds[D.Rounds.length-1];
@@ -394,6 +445,7 @@ function viewHome(c){
   const ann=annList().slice(0,3),ph=[...D.Photos].reverse().slice(0,6);
   const B={
    hero:`<section class="hero"><small>Highgate v Lodge · Cyprus 2027</small><h1>Cyprus Golf Tour</h1><div>Departs ${fd(dep,1)}</div><span class="pill">${days>0?days+" days to go":"On tour"}</span></section>`,
+   notice:meName&&noticesFor(meName).length?`<a class="notice" href="#me" style="display:block;text-decoration:none;color:inherit"><b>A note for you</b><p>${esc(noticesFor(meName)[0].Message)}</p><small>Tap to open your dashboard</small></a>`:"",
    souvenir:souDone()&&pageOn("souvenir")?`<a class="card sou" href="#souvenir">${ico("book-open")}<div><b>Tour souvenir</b><div class="cap">The full story of the week, now open</div></div></a>`:"",
    cup:pageOn("cup")?`<a class="cuplink" href="#cup">${scoreboard(c)}</a>`:`<div class="cuplink">${scoreboard(c)}</div>`,
    leader:`<h2>Individual leader</h2>${lead?`<a class="card lead-card" href="#board">${avt(lead.name,"lg")}<div><b>${esc(lead.name)}</b><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div></div><div class="pts"><b class="num">${lead.total}</b><small>points</small></div></a>`:`<p class="empty">Scores arrive after round 1.</p>`}`,
@@ -486,7 +538,7 @@ function viewComps(){
 
 const pickerH=()=>`<select class="pick" onchange="setMe(this.value)"><option value="">Choose your name</option>${D.Players.map(p=>`<option${p.Name===meName?" selected":""}>${esc(p.Name)}</option>`).join("")}</select>`;
 let meName="";try{meName=localStorage.getItem("me")||""}catch(e){}
-function setMe(v){meName=v;try{localStorage.setItem("me",v)}catch(e){}draw()}
+function setMe(v){meName=v;accReset();try{localStorage.setItem("me",v)}catch(e){}draw()}
 const AIRPORTS={BHX:"Birmingham",PFO:"Paphos",LCA:"Larnaca",LGW:"London Gatwick",MAN:"Manchester",EMA:"East Midlands",LBA:"Leeds Bradford",NCL:"Newcastle",EDI:"Edinburgh",BRS:"Bristol",STN:"London Stansted",LPL:"Liverpool",GLA:"Glasgow"};
 const pass=f=>{const from=f.From||f.Airport||"",to=f.To||"";
   return `<article class="bp"><div class="bp-top"><b>${esc(f.Airline||D.cfg.Airline||"Jet2")}</b><span>${esc(f.Direction)} · boarding pass</span></div>
@@ -507,7 +559,7 @@ function playerPage(c,name,own){
   const M=matchStats().pl[name]||{w:0,d:0,l:0},A=auc().B[name],net=A?A.net:0,win=L.prizes().tot[name]||0;
   const fines=D.Fines.filter(f=>f.Player===name).reduce((t,f)=>t+num(f.Amount),0),np=D.NearestPin.filter(x=>x.Player===name).length,ld=D.LongDrive.filter(x=>x.Player===name&&/^y/i.test(x.Fairway)).length,bought=D.Auction.filter(a=>a.Player===name).length;
   const mx=Math.max(40,...D.Scores.map(x=>num(x.StablefordF9)+num(x.StablefordB9))),mine=D.Matches.filter(m=>m.Highgate.split(" & ").includes(name)||m.Lodge.split(" & ").includes(name));
-  const B={profile:`<div class="card prof">${avt(name,"lg")}<div><b style="font-size:20px">${esc(name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${own&&p.Room?" · Room "+esc(p.Room):""}</div></div></div>`,stats:`<div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat(has?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–","Average")}${stat(has?Math.max(...vals):"–","Best round")}${stat(has?Math.min(...vals):"–","Worst round")}${stat(`${M.w}-${M.d}-${M.l}`,"Cup record")}${stat(np,"Pin wins")}${stat(ld,"Bombers")}${stat("£"+fines,"Fines",fines?"dn":"")}${stat("£"+win,"Winnings",win?"up":"")}${stat(A?fm(net):"–","Auction",A?(net<0?"dn":"up"):"")}${stat(bought,"Bought")}</div>`,rounds:`<h2>Points by round</h2>${c.rounds.map(x=>{const q=sc[x];return `<div class="hb"><span class="hl">R${x}${q?` · ${q.f}/${q.b}`:""}</span><div class="ht"><i class="${p.Team[0]}" style="width:${q?q.t/mx*100:0}%"></i></div><b>${q?q.t:"–"}</b></div>`}).join("")}`,matches:`${mine.length?`<h2>Ryder Cup matches</h2>${mine.map(m=>{const h=m.Highgate.split(" & ").includes(name),res=!m.Result?"":m.Result==="H"?(h?"w":"l"):m.Result==="L"?(h?"l":"w"):"d";return `<div class="card grp"><div><span style="font-weight:700">Round ${esc(m.Round)}</span><div class="cap">v ${esc(h?m.Lodge:m.Highgate)}</div></div><span class="chip ${res}">${{w:"Won",l:"Lost",d:"Halved"}[res]||"To play"}</span></div>`}).join("")}`:""}`,auction:own?myAuction():"",flights:own?`<h2>My flights</h2>${myFlights()}`:"",checklist:own&&ckCard()?`<h2>Trip checklist</h2>${ckCard()}`:"",itinerary:own?`<h2>Coming up</h2>${upNext(3)}`:""};
+  const B={notice:own?noticeBlock():"",account:own?accountBlock():"",passport:own?passportBlock():"",profile:`<div class="card prof">${own?ownAvt(name):avt(name,"lg")}<div><b style="font-size:20px">${esc(name)}</b><div class="cap">${teamDot(p.Team)}${esc(p.Team)} · Handicap ${esc(p.Handicap)}${own&&p.Room?" · Room "+esc(p.Room):""}</div></div></div>`,stats:`<div class="stats">${stat(r.total?"#"+r.pos:"–","Ranking","","navy")}${stat(r.total,"Points")}${stat(has?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–","Average")}${stat(has?Math.max(...vals):"–","Best round")}${stat(has?Math.min(...vals):"–","Worst round")}${stat(`${M.w}-${M.d}-${M.l}`,"Cup record")}${pageOn("pin")?stat(np,"Pin wins"):""}${pageOn("bombers")?stat(ld,"Bombers"):""}${stat("£"+fines,"Fines",fines?"dn":"")}${stat("£"+win,"Winnings",win?"up":"")}${stat(A?fm(net):"–","Auction",A?(net<0?"dn":"up"):"")}${stat(bought,"Bought")}</div>`,rounds:`<h2>Points by round</h2>${c.rounds.map(x=>{const q=sc[x];return `<div class="hb"><span class="hl">R${x}${q?` · ${q.f}/${q.b}`:""}</span><div class="ht"><i class="${p.Team[0]}" style="width:${q?q.t/mx*100:0}%"></i></div><b>${q?q.t:"–"}</b></div>`}).join("")}`,matches:`${mine.length?`<h2>Ryder Cup matches</h2>${mine.map(m=>{const h=m.Highgate.split(" & ").includes(name),res=!m.Result?"":m.Result==="H"?(h?"w":"l"):m.Result==="L"?(h?"l":"w"):"d";return `<div class="card grp"><div><span style="font-weight:700">Round ${esc(m.Round)}</span><div class="cap">v ${esc(h?m.Lodge:m.Highgate)}</div></div><span class="chip ${res}">${{w:"Won",l:"Lost",d:"Halved"}[res]||"To play"}</span></div>`}).join("")}`:""}`,auction:own?myAuction():"",flights:own?`<h2>My flights</h2>${myFlights()}`:"",checklist:own&&ckCard()?`<h2>Trip checklist</h2>${ckCard()}`:"",itinerary:own?`<h2>Coming up</h2>${upNext(3)}`:""};
   return (own?ordered(DASH_DEF,DASH_OFF,"dash"):["profile","stats","rounds","matches"]).map(k=>B[k]||"").join("\n  ");
 }
 function viewCourse(c){
@@ -678,7 +730,7 @@ function souOverview(c){
   return `<div class="sou-hero ${win?win[0]:""}"><small>${fin?"Final result":"Result so far"}</small><h3>${win?win+(fin?" win the cup":" lead the cup"):"All square"}</h3>${scoreboard(c)}</div>
   <h2>Points by day</h2>${D.Rounds.map(r=>{const d=M.day[r.Round]||{H:0,L:0},mx=Math.max(1,...Object.values(M.day).map(x=>Math.max(x.H,x.L)));return hbar(`R${esc(r.Round)} Highgate`,fmtP(d.H),d.H/mx*100,"H")+hbar(`R${esc(r.Round)} Lodge`,fmtP(d.L),d.L/mx*100,"L")}).join("")}
   ${H.length?`<h2>Tour honours</h2><div class="hons">${H.map(([t,n,sub])=>`<div class="hon">${ico("award")}<small>${esc(t)}</small><b>${esc(n)}</b><em>${esc(sub)}</em></div>`).join("")}</div>`:""}
-  <h2>The tour in numbers</h2><div class="stats">${stat(cuN(pts),"Stableford points")}${stat(cuN(best),"Best single round")}${stat(cuN(played),"Matches played")}${stat(cuN(D.Photos.length),"Photos and videos")}${stat(cuN(Math.round(fines),"£"),"Fines issued","dn")}${stat(cuN(Math.round(auc().total),"£"),"Auction bets","dn")}${stat(cuN(Math.round(pz),"£"),"Prize money won","up")}${stat(cuN(D.NearestPin.length),"Pin winners")}${stat(cuN(D.LongDrive.length),"Long drives")}</div>
+  <h2>The tour in numbers</h2><div class="stats">${stat(cuN(pts),"Stableford points")}${stat(cuN(best),"Best single round")}${stat(cuN(played),"Matches played")}${stat(cuN(D.Photos.length),"Photos and videos")}${stat(cuN(Math.round(fines),"£"),"Fines issued","dn")}${stat(cuN(Math.round(auc().total),"£"),"Auction bets","dn")}${stat(cuN(Math.round(pz),"£"),"Prize money won","up")}${pageOn("pin")?stat(cuN(D.NearestPin.length),"Pin winners"):""}${pageOn("bombers")?stat(cuN(D.LongDrive.length),"Long drives"):""}</div>
   <p class="nonprint" style="margin:12px"><button type="button" class="sm-btn" style="border:0" onclick="souPrint()">Print or save as PDF</button></p>`;
 }
 function raceRows(r){const o=L.overall(r),pv=r>1?L.overall(r-1):[],pm={};pv.forEach(x=>pm[x.name]=x.pos);const mx=Math.max(1,...o.map(x=>x.total));return o.map(x=>({...x,mv:r>1?(pm[x.name]||x.pos)-x.pos:0,w:x.total/mx*100}))}
@@ -792,7 +844,7 @@ function scrSlides(c){
     if(ks.length)S.push([`Next up · Round ${nx.Round} · ${esc(nx.Course)}`,`<div class="sc-tee">${ks.map(k=>`<div><b>${esc(g[k].t)}</b><span>${g[k].p.map(n=>`<i class="${((c.byName[n]||{Team:"L"}).Team)[0]}">${esc(n)}</i>`).join(" ")}</span></div>`).join("")}</div>`])}
   const cnt=(a)=>{const o={};a.forEach(x=>o[x.Player]=(o[x.Player]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5)},fn={};D.Fines.forEach(f=>fn[f.Player]=(fn[f.Player]||0)+num(f.Amount));
   const ld=D.LongDrive.filter(x=>/^y/i.test(x.Fairway)).sort((a,b)=>parseFloat(b.Distance)-parseFloat(a.Distance)).slice(0,5),fl=Object.entries(fn).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  if(D.NearestPin.length||ld.length||fl.length)S.push(["Competitions",`<div class="sc-3"><div><h4>Nearest the Pin</h4>${cnt(D.NearestPin).map(([n,v])=>`<p><span>${esc(n)}</span><b>${v}</b></p>`).join("")||"<p>–</p>"}</div><div><h4>Bombers</h4>${ld.map(x=>`<p><span>${esc(x.Player)}</span><b>${esc(x.Distance)}</b></p>`).join("")||"<p>–</p>"}</div><div><h4>Wall of Shame</h4>${fl.map(([n,v])=>`<p><span>${esc(n)}</span><b class="dn">£${v.toFixed(0)}</b></p>`).join("")||"<p>–</p>"}</div></div>`]);
+  if(D.NearestPin.length||ld.length||fl.length)S.push(["Competitions",`<div class="sc-3" style="grid-template-columns:repeat(${1+(pageOn("pin")?1:0)+(pageOn("bombers")?1:0)},1fr)">${pageOn("pin")?`<div><h4>Nearest the Pin</h4>${cnt(D.NearestPin).map(([n,v])=>`<p><span>${esc(n)}</span><b>${v}</b></p>`).join("")||"<p>–</p>"}</div>`:""}${pageOn("bombers")?`<div><h4>Bombers</h4>${ld.map(x=>`<p><span>${esc(x.Player)}</span><b>${esc(x.Distance)}</b></p>`).join("")||"<p>–</p>"}</div>`:""}<div><h4>Wall of Shame</h4>${fl.map(([n,v])=>`<p><span>${esc(n)}</span><b class="dn">£${v.toFixed(0)}</b></p>`).join("")||"<p>–</p>"}</div></div>`]);
   const A=auc(),bs=Object.entries(A.B).sort((a,b)=>b[1].net-a[1].net).slice(0,8);
   if(bs.length)S.push([`Auction · £${A.total.toFixed(0)} bet`,`<div class="sc-lb"><div>${bs.map(([n,m],i)=>`<div class="sc-r"><b class="p">${i+1}</b><span class="nm">${esc(n)}</span><b class="pt ${m.net<0?"dn":"up"}">${fm(m.net)}</b></div>`).join("")}</div></div>`]);
   const ph=[...D.Photos].filter(x=>!/^video/i.test(x.Type||"")).reverse().slice(0,4);
@@ -838,7 +890,7 @@ function panelize(k){
   const ft=document.createElement("p");ft.className="foot";ft.textContent="Scores update automatically every minute";app.append(ft);
 }
 function draw(){
-  D.Photos=(D.Photos||[]).filter(x=>!isY(x.Hidden));c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
+  D.Photos=(D.Photos||[]).filter(x=>!isY(x.Hidden));if(!pageOn("pin"))D.NearestPin=[];if(!pageOn("bombers"))D.LongDrive=[];c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
   document.body.classList.toggle("bigscreen",k==="screen");if(k==="screen"){document.getElementById("app").innerHTML=viewScreen(c0);scrStart();return}scrStop();
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+((k!=="home"&&k!=="more"&&!pageOn(k==="player"?"board":k==="course"?"courses":k))?closedPage():v[1](c0));
   panelize(k);
@@ -846,11 +898,12 @@ function draw(){
   document.getElementById("nav").innerHTML=TABS.map(([id,l])=>`<a href="#${id}" class="${k===id?"on":""}">${ico(ICON[id])}<span>${l}</span></a>`).join("")+`<button type="button" onclick="openSheet()">${ico("ellipsis")}<span>More</span></button>`;
   document.getElementById("topnav").innerHTML=CATS[0][1].filter(pageOn).map(id=>`<a href="#${id}" class="${k===id?"on":""}">${VIEWS[id][0]}</a>`).join("")+`<button type="button" onclick="openSheet()">All pages</button>`;
   document.getElementById("hme").innerHTML=meName?avt(meName,"sm"):ico("user-round");
+  if(meName&&!acc.loaded&&!acc.busy&&!acc.tried&&getTok())accLoad();
   if(k==="home")weather();
   if(k!=="souvenir")clearInterval(souTimer);
   if(k==="souvenir"&&souAnim){souAnim=false;countUp()}
 }
-async function refresh(){try{await load();if(location.hash==="#media"&&(up.busy||document.getElementById("upd")?.open||document.getElementById("upf")?.files?.length))return;draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
+async function refresh(){try{await load();if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement&&document.activeElement.tagName))return;if(location.hash==="#media"&&(up.busy||document.getElementById("upd")?.open||document.getElementById("upf")?.files?.length))return;draw()}catch(e){document.getElementById("app").innerHTML=`<p class="empty">Couldn't load the data (${esc(e.message)}). Check that the Sheet is shared as "Anyone with the link can view", then reload.</p>`}}
 addEventListener("hashchange",()=>{souAnim=true;draw();scrollTo(0,0)});
 refresh();setInterval(refresh,REFRESH_SECONDS*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 

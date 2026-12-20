@@ -95,7 +95,7 @@ function show(){
   const R=(D.Rounds||[]).find(x=>x.Round==round)||{};
   $("rounds").innerHTML=["1","2","3","4"].map(r=>`<button class="${r==round?"on":""}" onclick="round='${r}';lots={};matchState=null;show()">Round ${r}</button>`).join("");
   $("rlabel").textContent=[R.Course,R.Date,R.Format].filter(Boolean).join(" · ");
-  const T=["Pairings","Scores","Results","Pair scores","Countback","Auction","Quick add","Fines","Announce","Photos","Pages"],noRound=["Announce","Photos","Pages"].includes(tab);$("rounds").style.display=noRound?"none":"";$("rlabel").style.display=noRound?"none":"";
+  const T=["Pairings","Scores","Results","Pair scores","Countback","Auction","Quick add","Fines","Announce","Photos","Pages"].filter(t=>t!=="Quick add"||adminOn("pin")||adminOn("bombers")),noRound=["Announce","Photos","Pages"].includes(tab);$("rounds").style.display=noRound?"none":"";$("rlabel").style.display=noRound?"none":"";
   $("tabs").innerHTML=T.map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${aico(NAVI[t])}<span>${t}</span>${badge(t)}</button>`).join("");
   const sc=document.querySelector("#tabs .on");if(sc&&sc.scrollIntoView)sc.scrollIntoView({inline:"center",block:"nearest"});
   $("pane").innerHTML=`<div class="pt"><p>${esc(noRound?"Whole site":["Round "+round,R.Course].filter(Boolean).join(" · "))}</p><h1>${tab}</h1></div>`+({Pairings:pairs,Auction:auction,Results:results,Scores:scores,"Pair scores":pairscores,Countback:countback,"Quick add":quick,Fines:fines,Announce:annPane,Photos:photosPane,Pages:layPane})[tab]();
@@ -192,11 +192,12 @@ async function saveCB(){
   if(await api("Countback","replaceRound",rows,r)){await load();toast("Countback saved");show()}
 }
 /* ---- Quick add ---- */
+const adminOn=k=>{const x=(D.Layout||[]).find(r=>String(r.Type).toLowerCase()==="page"&&r.Key===k);return x?!isN(x.Show):!["pin","bombers"].includes(k)};
 function quick(){
-  const pl=`<select id="qp">${opts(players())}</select>`;
-  return `<h2>Nearest the Pin</h2><div class="card"><div class="row"><input id="nh" placeholder="Hole"><select id="np">${opts(players())}</select><input id="nd" placeholder="Distance e.g. 2.4m"></div><button class="save" onclick="addNtp()">Add winner</button></div>
-  <h2>Longest Drive</h2><div class="card"><div class="row"><input id="lh" placeholder="Hole"><select id="lp">${opts(players())}</select><input id="ld" placeholder="Distance e.g. 287 yds"><select id="lf"><option value="Y">In fairway</option><option value="N">Missed fairway</option></select></div><button class="save" onclick="addLd()">Add winner</button></div>
-  <small>To correct or delete an entry, edit its row in the Sheet.</small>`;
+  const pin=adminOn("pin"),bomb=adminOn("bombers");if(!pin&&!bomb)return '<div class="card"><b>Nothing here right now</b><div class="cap">Nearest the Pin and Longest Drive are switched off for this trip. Turn them on in the Pages tab if you want them.</div></div>';
+  return (pin?`<h2>Nearest the Pin</h2><div class="card"><div class="row"><input id="nh" placeholder="Hole"><select id="np">${opts(players())}</select><input id="nd" placeholder="Distance e.g. 2.4m"></div><button class="save" onclick="addNtp()">Add winner</button></div>
+  `:"")+(bomb?`<h2>Longest Drive</h2><div class="card"><div class="row"><input id="lh" placeholder="Hole"><select id="lp">${opts(players())}</select><input id="ld" placeholder="Distance e.g. 287 yds"><select id="lf"><option value="Y">In fairway</option><option value="N">Missed fairway</option></select></div><button class="save" onclick="addLd()">Add winner</button></div>
+  `:"")+`<small>To correct or delete an entry, edit its row in the Sheet.</small>`;
 }
 async function add(tb,row,clear){if(await api(tb,"append",[row])){toast("Added");clear.forEach(i=>$(i).value="");await load();if(tab==="Fines")show()}}
 function fines(){
@@ -226,16 +227,16 @@ function photosPane(){
   return `<small>${shown} showing, ${P.length-shown} hidden. Hide a photo to take it off the site, or star it to feature it in the tour souvenir. Changes save as you tap.</small><div class="pgrid">${P.map((x,i)=>[x,i]).reverse().slice(0,120).map(([x,i])=>`<div class="pc ${isY(x.Hidden)?"off":""}"><img src="${esc(pic(x.URL))}" alt="" loading="lazy"><div class="pi"><span>${esc(x.Gallery||"")}${x.Uploader?" · "+esc(x.Uploader):""}${/^video/i.test(x.Type||"")?" · video":""}</span></div><div class="pb"><button onclick="phT(${i},'Hidden')">${aico(isY(x.Hidden)?"eye":"eye-off")}${isY(x.Hidden)?"Show":"Hide"}</button><button class="${isY(x.Featured)?"fav":""}" onclick="phT(${i},'Featured')" aria-label="Feature">${aico("star")}</button></div></div>`).join("")}</div>`;
 }
 /* ---- Pages and layout ---- */
-const PAGES=[["board","Leaderboard"],["cup","Ryder Cup"],["pairs","Pairings"],["stats","Statistics"],["format","Format & prizes"],["courses","Courses"],["rules","Rules"],["pin","Nearest the Pin"],["bombers","Bombers"],["prizes","Prize money"],["auction","Auction"],["fines","Wall of Shame"],["awards","Awards"],["itinerary","Itinerary"],["flights","Flights"],["hotel","Hotel"],["local","Local info"],["checklist","Checklist"],["souvenir","Tour souvenir"],["media","Photos & videos"],["highlights","Highlights"],["screen","Big screen"],["me","My dashboard"]];
-const HOMEB=[["hero","Hero banner"],["souvenir","Tour souvenir card"],["cup","Team score"],["leader","Individual leader"],["nextup","Next up (tee times)"],["departure","Next departure"],["weather","Weather"],["photos","Latest photos"],["announcements","Announcements"],["itinerary","Coming up (itinerary)"],["checklist","Trip checklist progress"]];
-const DASHB=[["profile","Profile card"],["stats","Stat tiles"],["rounds","Points by round"],["matches","Ryder Cup matches"],["auction","My auction"],["flights","My flights"],["checklist","Trip checklist progress"],["itinerary","Coming up (itinerary)"]];
-const HOME_OFF=["itinerary","checklist"],DASH_OFF=["checklist","itinerary"];
-const PRESETS={before:{label:"Before the trip",off:["board","cup","stats","pin","bombers","prizes","auction","fines","awards","souvenir","highlights","screen"],home:["hero","announcements","checklist","itinerary","departure","weather","photos"],dash:["profile","checklist","flights","itinerary"]},
- during:{label:"On tour",off:["souvenir","checklist"],home:["hero","cup","leader","nextup","departure","weather","photos","announcements","itinerary"],dash:["profile","stats","rounds","matches","auction","flights","itinerary"]},
- after:{label:"After the trip",off:["checklist","itinerary","flights","local","hotel","screen"],home:["hero","souvenir","cup","leader","photos","announcements"],dash:["profile","stats","rounds","matches","auction"]}};
+const PAGES=[["board","Leaderboard"],["cup","Ryder Cup"],["pairs","Pairings"],["stats","Statistics"],["format","Format & prizes"],["courses","Courses"],["rules","Rules"],["pin","Nearest the Pin (optional)"],["bombers","Bombers / longest drive (optional)"],["prizes","Prize money"],["auction","Auction"],["fines","Wall of Shame"],["awards","Awards"],["itinerary","Itinerary"],["flights","Flights"],["hotel","Hotel"],["local","Local info"],["checklist","Checklist"],["souvenir","Tour souvenir"],["media","Photos & videos"],["highlights","Highlights"],["screen","Big screen"],["me","My dashboard"]];
+const HOMEB=[["hero","Hero banner"],["notice","Personal notice"],["souvenir","Tour souvenir card"],["cup","Team score"],["leader","Individual leader"],["nextup","Next up (tee times)"],["departure","Next departure"],["weather","Weather"],["photos","Latest photos"],["announcements","Announcements"],["itinerary","Coming up (itinerary)"],["checklist","Trip checklist progress"]];
+const DASHB=[["profile","Profile card"],["notice","Personal notice"],["account","Trip account (money owed)"],["stats","Stat tiles"],["rounds","Points by round"],["matches","Ryder Cup matches"],["auction","My auction"],["flights","My flights"],["checklist","Trip checklist progress"],["itinerary","Coming up (itinerary)"]];
+const PAGE_OFF=["pin","bombers"],HOME_OFF=["itinerary","checklist"],DASH_OFF=["checklist","itinerary"];
+const PRESETS={before:{label:"Before the trip",off:["pin","bombers","board","cup","stats","pin","bombers","prizes","auction","fines","awards","souvenir","highlights","screen"],home:["hero","notice","announcements","checklist","itinerary","departure","weather","photos"],dash:["profile","notice","account","checklist","flights","itinerary"]},
+ during:{label:"On tour",off:["pin","bombers","souvenir","checklist"],home:["hero","notice","cup","leader","nextup","departure","weather","photos","announcements","itinerary"],dash:["profile","notice","account","stats","rounds","matches","auction","flights","itinerary"]},
+ after:{label:"After the trip",off:["pin","bombers","checklist","itinerary","flights","local","hotel","screen"],home:["hero","notice","souvenir","cup","leader","photos","announcements"],dash:["profile","notice","stats","rounds","matches","auction"]}};
 let LY=null;
 function lyInit(){const m={page:{},home:{},dash:{}};(D.Layout||[]).forEach(r=>{const t=String(r.Type||"").toLowerCase();if(m[t]&&r.Key)m[t][r.Key]={show:!isN(r.Show),order:parseFloat(r.Order)||0}});
-  const build=(list,t,off)=>list.map(([k,l],i)=>({k,l,show:m[t][k]?m[t][k].show:(t==="page"?true:!off.includes(k)),o:m[t][k]&&m[t][k].order?m[t][k].order:(i+1)*10})).sort((a,b)=>a.o-b.o);
+  const build=(list,t,off)=>list.map(([k,l],i)=>({k,l,show:m[t][k]?m[t][k].show:(t==="page"?!PAGE_OFF.includes(k):!off.includes(k)),o:m[t][k]&&m[t][k].order?m[t][k].order:(i+1)*10})).sort((a,b)=>a.o-b.o);
   LY={page:build(PAGES,"page",[]),home:build(HOMEB,"home",HOME_OFF),dash:build(DASHB,"dash",DASH_OFF)}}
 function lyT(t,i){LY[t][i].show=!LY[t][i].show;show()}
 function lyM(t,i,d){const a=LY[t],j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];show()}
