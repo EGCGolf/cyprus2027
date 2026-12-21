@@ -69,12 +69,17 @@ const SHEET_ID=CFG.SHEET_ID||"1rJnHhhEFFd4eUPIW42y9cI97Xwys4eeQah5hycLKMP0",URL_
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const AI={"users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\" /> <path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\" /> <path d=\"M8 6v8\" />","zap":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />","scale":"<path d=\"M12 3v18\" /> <path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\" /> <path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\" /> <path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\" /> <path d=\"M7 21h10\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","trash-2":"<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /> <path d=\"m2 2 20 20\" />"};
 const aico=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AI[n]||""}</svg>`;
-const TABS=["Players","Accounts","Payments","Notices","Config"];
+
 let D={},tab="Overview",flt="all",opn=-1;
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
  row.push(c);r.push(row);const h=r.shift().map(s=>s.trim());return r.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])))}
-async function load(){await Promise.all(TABS.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}&_=${Date.now()}`);D[t]=csv(await r.text())}catch(e){D[t]=[]}}));D.Accounts=(D.Accounts||[]).filter(x=>"TripCost" in x&&x.Player);D.Payments=(D.Payments||[]).filter(x=>"Amount" in x&&x.Player&&!("TripCost" in x));D.Notices=(D.Notices||[]).filter(x=>"Message" in x&&"Player" in x);D.cfg=Object.fromEntries((D.Config||[]).map(r=>[r.Key,r.Value]))}
+const PUB=["Players","Config"],PRV=["Accounts","Payments","Notices"];
+async function rd(tab){const r=await fetch(URL_,{method:"POST",body:JSON.stringify({key:$("key").value,action:"read",tab})});return JSON.parse(await r.text())}
+async function load(){await Promise.all(PUB.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${t}&_=${Date.now()}`);D[t]=csv(await r.text())}catch(e){D[t]=[]}}));
+  D.cfg=Object.fromEntries((D.Config||[]).map(r=>[r.Key,r.Value]));
+  if(!$("key").value){PRV.forEach(x=>D[x]=[]);return}
+  for(const x of PRV){try{const j=await rd(x);if(j.ok)D[x]=j.rows;else{D[x]=[];if(/key/i.test(j.error||""))toast(j.error,1)}}catch(e){D[x]=[]}}}
 function toast(m,bad){const t=$("toast");t.textContent=m;t.className=bad?"bad":"";t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
 async function api(tabName,action,rows){
   if(!$("key").value){$("kd").open=true;toast("Enter the treasurer key",1);return false}
@@ -96,7 +101,7 @@ function show(){
 function overview(){
   const rows=players().map(p=>({p,a:acct(p.Name)})),tot=rows.reduce((t,r)=>t+r.a.total,0),paid=rows.reduce((t,r)=>t+r.a.paid,0),done=rows.filter(r=>r.a.total>0&&r.a.out<=0).length;
   const vis=rows.filter(r=>flt==="all"||(flt==="owing"&&r.a.out>0&&r.a.total>0)||(flt==="paid"&&r.a.total>0&&r.a.out<=0));
-  return `<div class="stats"><div class="st navy"><small>Collected</small><b class="num">${m0(paid)}</b></div><div class="st"><small>Still to collect</small><b class="num dn">${m0(Math.max(0,tot-paid))}</b></div><div class="st"><small>Paid in full</small><b class="num">${done}/${rows.length}</b></div></div>
+  return `${$("key").value?"":'<div class="card"><b>Enter your treasurer key above</b><div class="cap">The money details are private and only load once the key is entered.</div></div>'}<div class="stats"><div class="st navy"><small>Collected</small><b class="num">${m0(paid)}</b></div><div class="st"><small>Still to collect</small><b class="num dn">${m0(Math.max(0,tot-paid))}</b></div><div class="st"><small>Paid in full</small><b class="num">${done}/${rows.length}</b></div></div>
   <div class="seg" style="margin-top:10px">${[["all","Everyone"],["owing","Owing"],["paid","Paid"]].map(([v,l])=>`<button class="${flt===v?"on":""}" onclick="flt='${v}';show()">${l}</button>`).join("")}</div>
   ${vis.map(({p,a})=>{const i=players().indexOf(p),st=status(a);return `<details class="card pr" ${opn===i?"open":""} ontoggle="if(this.open)opn=${i}"><summary><span class="av ${p.Team[0]}">${esc(p.Name.split(" ").map(w=>w[0]).join("").slice(0,2))}</span><b class="nm">${esc(p.Name)}</b><span class="chp ${st[1]}">${st[0]}</span><span class="amt ${a.out>0&&a.total>0?"dn":""}">${a.total>0?(a.out>0?m0(a.out):"✓"):"–"}</span></summary>
     <div class="cap">Total ${m0(a.total)} · paid ${m0(a.paid)}</div>
@@ -147,6 +152,6 @@ async function impGo(){const {ok}=parseLines();
   if(imp_t==="payments"){if(await api("Payments","append",ok.map(({nm,c})=>({Date:iso(c[2]),Player:nm,Amount:num(c[1]),Method:c[3]||"",RecordedBy:"Import"})))){await load();toast(ok.length+" payments imported");tab="Overview";show()}}
   else{const cur=Object.fromEntries((D.Accounts||[]).map(a=>[a.Player,a])),m={...cur};ok.forEach(({nm,c})=>{m[nm]={...(cur[nm]||{}),Player:nm,TripCost:num(c[1]),Flights:num(c[2]),Adjustment:(cur[nm]||{}).Adjustment||"",Note:(cur[nm]||{}).Note||""}});
     if(await api("Accounts","replaceAll",Object.values(m).map(a=>({Player:a.Player,TripCost:a.TripCost,Flights:a.Flights,Adjustment:a.Adjustment||"",Note:a.Note||""})))){await load();toast("Amounts imported");tab="Overview";show()}}}
-$("key").value=localStorage.getItem("tk")||"";$("kd").open=!$("key").value;
+$("key").value=localStorage.getItem("tk")||"";$("key").addEventListener("change",async()=>{localStorage.setItem("tk",$("key").value);await load();show()});$("kd").open=!$("key").value;
 load().then(show).catch(()=>$("pane").innerHTML="<p class='cap'>Could not load the Sheet.</p>");
 </script></body></html>
