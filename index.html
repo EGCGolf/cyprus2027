@@ -351,7 +351,7 @@ function tees(round){
   const g={};D.Pairings.filter(p=>p.Round==round).forEach(p=>{(g[p.Group]??={t:p.TeeTime,p:[]}).p.push(p.Player)});
   const ks=Object.keys(g).sort((a,b)=>a-b);
   if(!ks.length)return `<p class="empty">Pairings not set yet. Check back after the evening meeting.</p>`;
-  return `<div class="tees">${ks.map(k=>`<div class="tee"><b>${esc(g[k].t)}</b><div>${g[k].p.map(n=>`<a class="tx-${(c0.byName[n]?.Team||"?")[0]}" href="#player/${encodeURIComponent(n)}">${esc(n)}</a>`).join(" · ")}</div></div>`).join("")}</div>`;
+  return `<div class="tees">${ks.map(k=>`<div class="tee"><b>${esc(g[k].t)}</b><div>${g[k].p.map(n=>`<a class="tx-${(c0.byName[n]?.Team||"?")[0]}" href="#player/${encodeURIComponent(n)}">${esc(nick(n))}</a>`).join(" · ")}</div></div>`).join("")}</div>`;
 }
 let c0,routeArg="";
 
@@ -487,7 +487,7 @@ function viewCup(c){
     const ms=D.Matches.filter(m=>m.Round==r.Round);
     return `<h2>Round ${esc(r.Round)} · ${esc(r.Course)}</h2><p class="cap">${esc(r.Format)} · ${c.ppw[r.Round]} pt${c.ppw[r.Round]>1?"s":""} per win</p>${ms.some(m=>m.Result)?shareBtn("matches:"+r.Round,"Share round "+r.Round+" results"):""}
     <div class="card">${ms.map(m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");
-      return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(m.Highgate)}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(m.Lodge)}</div></div>`}).join("")||'<p class="empty">Matches not set yet.</p>'}</div>`}).join("");
+      return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(nickStr(m.Highgate))}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(nickStr(m.Lodge))}</div></div>`}).join("")||'<p class="empty">Matches not set yet.</p>'}</div>`}).join("");
 }
 
 function viewPairings(c){
@@ -514,17 +514,17 @@ function viewAuction(){
   return `<h2>Auction</h2><p class="note">The whole day's pot goes to the owner of the best-placed player bought that day. Joint bidders split cost and winnings equally.</p>
   <div class="stats">${stat("£"+A.total.toFixed(0),"Total bets, all days","dn")}${A.days.map(d=>stat("£"+d.pot.toFixed(0),"Round "+d.round+" pot","dn")).join("")}</div>
   <h2>Standings</h2><div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>#</th><th></th><th>Bidder</th>${rs.map(r=>`<th>R${r}</th>`).join("")}<th>Total</th></tr>
-  ${bs.map(([n,m],i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(n)}</td>${rs.map(r=>{const x=m.rounds[r];return `<td class="${x&&x.done?(x.net<0?"dn":"up"):""}">${!x?"–":x.done?fm(x.net):"…"}</td>`}).join("")}<td class="n ${m.net<0?"dn":"up"}">${fm(m.net)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No auction bids yet.</td></tr>'}</table></div>
+  ${bs.map(([n,m],i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(nick(n))}</td>${rs.map(r=>{const x=m.rounds[r];return `<td class="${x&&x.done?(x.net<0?"dn":"up"):""}">${!x?"–":x.done?fm(x.net):"…"}</td>`}).join("")}<td class="n ${m.net<0?"dn":"up"}">${fm(m.net)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No auction bids yet.</td></tr>'}</table></div>
   <h2>Day by day</h2>`+A.days.map(d=>`<div class="card"><div class="grp"><b>Round ${esc(d.round)} · ${esc(d.course)}</b><b class="dn">Pot £${d.pot.toFixed(2)}</b></div>
-  ${d.lots.map(l=>`<div class="grp cap"><span>${esc(l.player)} <span>(${esc(l.bidders.join(" / "))})</span></span><span><span class="dn">£${l.price.toFixed(2)}</span>${l.pts!=null?" · "+l.pts+" pts":""}</span></div>`).join("")}
-  <div style="margin-top:6px">${d.win?`<b class="up">Winner: ${esc(d.win.player)}</b> <span class="cap">owned by ${esc(d.win.bidders.join(" / "))} · <span class="up">£${(d.pot/d.win.bidders.length).toFixed(2)} each</span></span>`:`<span class="cap">Winner confirmed once every card is in.</span>`}</div></div>`).join("");
+  ${d.lots.map(l=>`<div class="grp cap"><span>${esc(nick(l.player))} <span>(${esc(l.bidders.map(nick).join(" / "))})</span></span><span><span class="dn">£${l.price.toFixed(2)}</span>${l.pts!=null?" · "+l.pts+" pts":""}</span></div>`).join("")}
+  <div style="margin-top:6px">${d.win?`<b class="up">Winner: ${esc(nick(d.win.player))}</b> <span class="cap">owned by ${esc(d.win.bidders.map(nick).join(" / "))} · <span class="up">£${(d.pot/d.win.bidders.length).toFixed(2)} each</span></span>`:`<span class="cap">Winner confirmed once every card is in.</span>`}</div></div>`).join("");
 }
 function viewMore(){return `<h2>All pages</h2>${catGrid()}`}
 function viewFines(){
   const t={};D.Fines.forEach(f=>t[f.Player]=(t[f.Player]||0)+num(f.Amount));
   const b=Object.entries(t).sort((a,b)=>b[1]-a[1]),tot=b.reduce((s,x)=>s+x[1],0);
-  return `<h2>Wall of Shame</h2><p class="note">Total fines: <b class="dn">£${tot.toFixed(2)}</b></p><div class="card" style="padding:4px 8px"><table><tr><th>#</th><th></th><th>Player</th><th>Total</th></tr>${b.map((x,i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(x[0])}</td><td class="n dn">£${x[1].toFixed(2)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No fines yet. Give it time.</td></tr>'}</table></div>
-  <h2>Every offence</h2>${[...D.Fines].reverse().map(f=>`<div class="card grp"><div><b>${esc(f.Player)}</b><div class="cap">${esc(f.Reason)} · Round ${esc(f.Round)}</div></div><b class="dn">£${num(f.Amount).toFixed(2)}</b></div>`).join("")}`;
+  return `<h2>Wall of Shame</h2><p class="note">Total fines: <b class="dn">£${tot.toFixed(2)}</b></p><div class="card" style="padding:4px 8px"><table><tr><th>#</th><th></th><th>Player</th><th>Total</th></tr>${b.map((x,i)=>`<tr><td class="n">${i+1}</td><td></td><td>${esc(nick(x[0]))}</td><td class="n dn">£${x[1].toFixed(2)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No fines yet. Give it time.</td></tr>'}</table></div>
+  <h2>Every offence</h2>${[...D.Fines].reverse().map(f=>`<div class="card grp"><div><b>${esc(nick(f.Player))}</b><div class="cap">${esc(f.Reason)} · Round ${esc(f.Round)}</div></div><b class="dn">£${num(f.Amount).toFixed(2)}</b></div>`).join("")}`;
 }
 function viewComps(){
   const rank=(rows,asc)=>{const w={};rows.forEach(r=>w[r.Player]=(w[r.Player]||0)+1);return Object.entries(w).sort((a,b)=>b[1]-a[1])};
@@ -565,7 +565,7 @@ function playerPage(c,name,own){
 function viewCourse(c){
   const R=D.Rounds.find(x=>x.Round==routeArg);if(!R)return `<p class="empty">Round not found.</p>`;
   const K=D.Courses.find(x=>x.Course===R.Course)||{},rank=L.dayRank(R.Round).slice(0,10),ms=D.Matches.filter(m=>m.Round==R.Round);
-  const mrow=m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(m.Highgate)}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(m.Lodge)}</div></div>`};
+  const mrow=m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(nickStr(m.Highgate))}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(nickStr(m.Lodge))}</div></div>`};
   return `${K.Image?`<img class="cimg" src="${esc(pic(K.Image))}" alt="">`:""}
   <div class="stats">${stat(K.Par||"–","Par")}${stat(K.Yards||"–","Yards")}${stat(esc(R.FirstTee),"First tee")}</div>
   <div class="card"><b>${esc(RULE[R.Round]||R.Format)}</b><div class="cap">${[R.Date&&fd(R.Date,1),K.Tees].filter(Boolean).map(esc).join(" · ")}</div>${K.Notes?`<p>${esc(K.Notes)}</p>`:""}${K.MapURL?`<a class="btn" href="${esc(K.MapURL)}" target="_blank" rel="noopener">Course map</a>`:""}</div>
@@ -582,6 +582,7 @@ function viewCourse(c){
   <h2>Team matches</h2>${ms.length?`<div class="card">${ms.map(mrow).join("")}</div>`:`<p class="empty">Matches not set yet.</p>`}
   <div class="tabs">${D.Rounds.map(x=>`<button class="${x.Round===R.Round?"on":""}" onclick="location.hash='#course/${esc(x.Round)}'">R${esc(x.Round)}</button>`).join("")}</div>`;
 }
+const nick=n=>{const p=(D.Players||[]).find(x=>x.Name===n);return p&&p.Nickname?p.Nickname:n},nickStr=t=>String(t||"").split(" & ").map(nick).join(" & ");
 const pLink=(n,cls)=>`<a class="${cls||"pn"}" href="#player/${encodeURIComponent(n)}">${esc(n)}</a>`;
 function matchStats(){
   const ppw=Object.fromEntries(D.Rounds.map(r=>[r.Round,num(r.PointsPerWin)||1])),day={},team={Highgate:{w:0,d:0,l:0},Lodge:{w:0,d:0,l:0}},pl={};
@@ -617,7 +618,7 @@ function viewFormat(){
 }
 function viewPrizes(c){
   const P=L.prizes(),fin=D.Matches.length&&D.Matches.every(m=>m.Result),team=fin&&c.H!==c.L?(c.H>c.L?"Highgate":"Lodge"):null;
-  const rows=P.rounds.map(e=>`<h2>Round ${esc(e.round)} · ${esc(e.course)}</h2>`+(e.done?`<div class="card">${e.places.map(p=>`<div class="grp"><span>${p.pos}. ${esc(p.name)} <span class="cap">${p.pts} pts</span></span><b class="up">£${p.amt}</b></div>`).join("")}<div class="grp"><span>Front 9: ${esc(e.f9.name)}</span><b class="up">£5</b></div><div class="grp"><span>Back 9: ${esc(e.b9.name)}</span><b class="up">£5</b></div></div>`+(e.singles?"":e.pairs.length?`<div class="card">${e.pairs.map(p=>`<div class="grp"><span>${p.pos===1?"Winning pair":"Runners up"}: ${esc(p.pair)}</span><b class="up">£${p.amt} each</b></div>`).join("")}</div>`:`<p class="note">Pairs prizes appear once every pair score is in.</p>`)+e.flags.map(f=>`<p class="note dn">⚠ ${f}</p>`).join(""):`<p class="empty">Prizes are confirmed once every card is in.</p>`)).join("");
+  const rows=P.rounds.map(e=>`<h2>Round ${esc(e.round)} · ${esc(e.course)}</h2>`+(e.done?`<div class="card">${e.places.map(p=>`<div class="grp"><span>${p.pos}. ${esc(p.name)} <span class="cap">${p.pts} pts</span></span><b class="up">£${p.amt}</b></div>`).join("")}<div class="grp"><span>Front 9: ${esc(e.f9.name)}</span><b class="up">£5</b></div><div class="grp"><span>Back 9: ${esc(e.b9.name)}</span><b class="up">£5</b></div></div>`+(e.singles?"":e.pairs.length?`<div class="card">${e.pairs.map(p=>`<div class="grp"><span>${p.pos===1?"Winning pair":"Runners up"}: ${esc(nickStr(p.pair))}</span><b class="up">£${p.amt} each</b></div>`).join("")}</div>`:`<p class="note">Pairs prizes appear once every pair score is in.</p>`)+e.flags.map(f=>`<p class="note dn">⚠ ${f}</p>`).join(""):`<p class="empty">Prizes are confirmed once every card is in.</p>`)).join("");
   const tot=Object.entries(P.tot).sort((a,b)=>b[1]-a[1]);
   return `<h2>Prize money</h2>${rows}<h2>Overall</h2>${P.overall.done?`<div class="card">${P.overall.list.map(p=>`<div class="grp"><span>${p.pos}. ${esc(p.name)} <span class="cap">${p.pts} pts</span></span><b class="up">£${p.amt}</b></div>`).join("")}</div>${P.overall.flags.map(f=>`<p class="note dn">⚠ ${f}</p>`).join("")}`:`<p class="empty">Overall prizes are confirmed after round 4.</p>`}
   ${team?`<div class="card"><b>Cup winners: ${team}</b><div class="cap"><span class="up">£20 each</span>, paid by the losing captain</div></div>`:""}
@@ -711,7 +712,7 @@ const cuN=(v,pre)=>`<span class="cu" data-v="${v}" data-pre="${pre||""}">${pre||
 function countUp(){document.querySelectorAll(".cu").forEach(e=>{const v=+e.dataset.v,pre=e.dataset.pre||"";if(!v||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1200);e.textContent=pre+Math.round(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
 function souSet(t){souTab=t;souAnim=true;draw();scrollTo(0,0)}
 function souPrint(){const keep=souTab;souTab="all";draw();window.onafterprint=()=>{souTab=keep;window.onafterprint=null;draw()};setTimeout(()=>window.print(),400)}
-const matchRow=m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(m.Highgate)}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(m.Lodge)}</div></div>`};
+const matchRow=m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div class="m"><div class="${m.Result==="H"?"w":""}">${teamDot("H")}${esc(nickStr(m.Highgate))}</div><span class="res ${m.Result==="H"||m.Result==="L"?m.Result:""}">${lab}</span><div class="${m.Result==="L"?"w":""}">${teamDot("L")}${esc(nickStr(m.Lodge))}</div></div>`};
 const pairTeam=p=>D.Matches.some(m=>m.Highgate===p)?"H":"L";
 function honours(c){
   const out=[],ov=L.overall(),sc=D.Scores.map(x=>({n:x.Player,r:x.Round,t:num(x.StablefordF9)+num(x.StablefordB9)})),top=(o,f)=>{const m=Math.max(...Object.values(o));return m>0?Object.keys(o).filter(k=>o[k]===m).join(", "):null};
@@ -721,7 +722,7 @@ function honours(c){
   const ld=D.LongDrive.filter(x=>/^y/i.test(x.Fairway)).sort((a,b)=>parseFloat(b.Distance)-parseFloat(a.Distance))[0];if(ld)out.push(["Longest drive",ld.Player,ld.Distance+" in the fairway"]);
   const A=auc().B,ak=Object.keys(A).sort((a,b)=>A[b].net-A[a].net)[0];if(ak&&A[ak].net>0)out.push(["Auction champion",ak,fm(A[ak].net)]);
   const fn={};D.Fines.forEach(f=>fn[f.Player]=(fn[f.Player]||0)+num(f.Amount));const fk=top(fn);if(fk)out.push(["Biggest fine magnet",fk,"£"+Math.max(...Object.values(fn)).toFixed(0)]);
-  const bp=[...(D.PairScores||[])].sort((a,b)=>num(b.Score)-num(a.Score))[0];if(bp&&num(bp.Score))out.push(["Best pair",bp.Pair,`${bp.Score} points, round ${bp.Round}`]);
+  const bp=[...(D.PairScores||[])].sort((a,b)=>num(b.Score)-num(a.Score))[0];if(bp&&num(bp.Score))out.push(["Best pair",nickStr(bp.Pair),`${bp.Score} points, round ${bp.Round}`]);
   return out;
 }
 function souOverview(c){
@@ -751,9 +752,9 @@ function souPairs(c){
   const rs=D.Rounds.filter(r=>!L.isSing(r.Round)).map(r=>r.Round);if(!rs.length)return '<p class="empty">No pairs rounds set up.</p>';
   const r=rs.includes(souPr)?souPr:rs[0],pr=L.pairRank(r),mx=Math.max(1,...pr.map(x=>x.s)),ms=D.Matches.filter(m=>m.Round==r),R=D.Rounds.find(x=>x.Round==r);
   const best=[...(D.PairScores||[])].sort((a,b)=>num(b.Score)-num(a.Score))[0];
-  return `${best&&num(best.Score)?`<div class="hons"><div class="hon">${ico("award")}<small>Best pair of the tour</small><b>${esc(best.Pair)}</b><em>${best.Score} points, round ${esc(best.Round)}</em></div></div>`:""}
+  return `${best&&num(best.Score)?`<div class="hons"><div class="hon">${ico("award")}<small>Best pair of the tour</small><b>${esc(nickStr(best.Pair))}</b><em>${best.Score} points, round ${esc(best.Round)}</em></div></div>`:""}
   ${segG(rs.map(x=>[x,"Round "+x]),r,"setPr")}
-  <h2>Round ${esc(r)} pair scores</h2><p class="cap">${esc(R?R.Course+" · "+R.Format:"")}</p>${pr.length?pr.map((x,i)=>`<div class="pr"><div class="pr-n"><span>${i+1}. ${esc(x.pair)}</span>${i===0?'<em class="tagw">Winners · £20 each</em>':i===1?'<em class="tagw r">Runners up · £10 each</em>':""}</div><div class="hb" style="padding:0;grid-template-columns:1fr 36px"><div class="ht"><i class="${pairTeam(x.pair)}" style="width:${x.s/mx*100}%"></i></div><b>${x.s}</b></div></div>`).join(""):'<p class="empty">Pair scores for this round have not been entered yet.</p>'}
+  <h2>Round ${esc(r)} pair scores</h2><p class="cap">${esc(R?R.Course+" · "+R.Format:"")}</p>${pr.length?pr.map((x,i)=>`<div class="pr"><div class="pr-n"><span>${i+1}. ${esc(nickStr(x.pair))}</span>${i===0?'<em class="tagw">Winners · £20 each</em>':i===1?'<em class="tagw r">Runners up · £10 each</em>':""}</div><div class="hb" style="padding:0;grid-template-columns:1fr 36px"><div class="ht"><i class="${pairTeam(x.pair)}" style="width:${x.s/mx*100}%"></i></div><b>${x.s}</b></div></div>`).join(""):'<p class="empty">Pair scores for this round have not been entered yet.</p>'}
   <h2>Round ${esc(r)} team matches</h2>${ms.length?`<div class="card">${ms.map(matchRow).join("")}</div>`:'<p class="empty">No matches set.</p>'}
   ${D.Rounds.filter(x=>L.isSing(x.Round)).map(x=>`<h2>Round ${esc(x.Round)} singles</h2><div class="card">${D.Matches.filter(m=>m.Round==x.Round).map(matchRow).join("")||'<span class="empty">No matches set.</span>'}</div>`).join("")}`;
 }
@@ -767,7 +768,7 @@ function souRounds(c){
   <h2>Everyone's score</h2><div class="card" style="padding:4px 8px"><table><tr><th>Pos</th><th></th><th>Player</th><th>F9</th><th>B9</th><th>Total</th><th>Prize</th></tr>${rank.map(x=>`<tr><td class="n">${x.pos}</td><td>${avt(x.name,"sm")}</td><td>${pLink(x.name,"pn")}</td><td>${x.f}</td><td>${x.b}</td><td class="n">${x.t}</td><td class="${pm[x.name]?"up":"fl"}">${pm[x.name]?"£"+pm[x.name]:"–"}</td></tr>`).join("")}</table></div>`:'<p class="empty">No scores for this round yet.</p>'}
   <h2>Team matches</h2>${D.Matches.some(m=>m.Round==r)?`<div class="card">${D.Matches.filter(m=>m.Round==r).map(matchRow).join("")}</div>`:'<p class="empty">No matches set.</p>'}
   ${pin.length||ld.length?`<h2>Competitions</h2><div class="card">${pin.map(x=>`<div class="li" style="padding:8px 0"><div><b>Nearest the Pin · hole ${esc(x.Hole)}</b><div class="cap">${esc(x.Player)}</div></div><b>${esc(x.Distance)}</b></div>`).join("")}${ld.map(x=>`<div class="li" style="padding:8px 0"><div><b>Longest drive · hole ${esc(x.Hole)}</b><div class="cap">${esc(x.Player)}${/^y/i.test(x.Fairway)?"":" (missed the fairway)"}</div></div><b>${esc(x.Distance)}</b></div>`).join("")}</div>`:""}
-  ${fines.length?`<h2>Fines issued</h2><div class="card">${fines.map(x=>`<div class="li" style="padding:8px 0"><div><b>${esc(x.Player)}</b><div class="cap">${esc(x.Reason)}</div></div><b class="dn">£${num(x.Amount).toFixed(2)}</b></div>`).join("")}</div>`:""}`;
+  ${fines.length?`<h2>Fines issued</h2><div class="card">${fines.map(x=>`<div class="li" style="padding:8px 0"><div><b>${esc(nick(x.Player))}</b><div class="cap">${esc(x.Reason)}</div></div><b class="dn">£${num(x.Amount).toFixed(2)}</b></div>`).join("")}</div>`:""}`;
 }
 function souMoments(c){
   const feat=D.Photos.filter(x=>/^(y|yes|1|true|x)/i.test(x.Featured||"")),ph=feat.length?feat:[...D.Photos].reverse().slice(0,12);
@@ -814,8 +815,8 @@ async function shareCard(kind){
     const ms=D.Matches.filter(m=>m.Round==arg),R=D.Rounds.find(r=>r.Round==arg)||{};if(!ms.length){alert("No matches to share yet.");return}title="Round "+arg+" matches";
     const [cn,x]=cvBase(400+ms.length*150,R.Course||"Matches","Round "+arg);cv=cn;
     ms.forEach((m,i)=>{const y=270+i*150,lab={H:"HIGHGATE",L:"LODGE"}[m.Result]||(m.Result?"HALVED":"TO PLAY");cvRR(x,50,y,980,134,16,"rgba(255,255,255,.1)");cvRR(x,50,y,12,134,6,m.Result==="L"?TC.L:m.Result==="H"?TC.H:"#8da0c4");
-      cvT(x,m.Highgate,90,y+54,CVF(m.Result==="H"?700:500,40,"n"),"#97cf45","left",640);cvT(x,m.Lodge,90,y+108,CVF(m.Result==="L"?700:500,40,"n"),"#c3c9d6","left",640);cvT(x,lab,1000,y+80,CVF(800,44,"b"),m.Result==="H"?TC.H:m.Result==="L"?TC.L:"#fff","right",300)});
-    text=`⛳ Round ${arg} · ${R.Course||""}\n`+ms.map(m=>`${m.Highgate} v ${m.Lodge}: ${{H:"Highgate win",L:"Lodge win"}[m.Result]||(m.Result?"Halved":"to play")}`).join("\n");
+      cvT(x,nickStr(m.Highgate),90,y+54,CVF(m.Result==="H"?700:500,40,"n"),"#97cf45","left",640);cvT(x,nickStr(m.Lodge),90,y+108,CVF(m.Result==="L"?700:500,40,"n"),"#c3c9d6","left",640);cvT(x,lab,1000,y+80,CVF(800,44,"b"),m.Result==="H"?TC.H:m.Result==="L"?TC.L:"#fff","right",300)});
+    text=`⛳ Round ${arg} · ${R.Course||""}\n`+ms.map(m=>`${nickStr(m.Highgate)} v ${nickStr(m.Lodge)}: ${{H:"Highgate win",L:"Lodge win"}[m.Result]||(m.Result?"Halved":"to play")}`).join("\n");
   }
   text+=`\n${SITE()}`;cv.toBlob(b=>shareShow(b,text,title),"image/png");
 }
@@ -838,15 +839,15 @@ function scrSlides(c){
     const line=r=>`<div class="sc-r ${((c.byName[r.name]||{Team:"L"}).Team)[0]}"><b class="p">${r.pos}</b><span class="nm">${esc(r.name)}</span><em class="fl">${r.f} / ${r.b}</em><b class="pt">${r.t}</b>${pd[r.name]?`<em class="up">£${pd[r.name]}</em>`:""}</div>`;
     S.push([`Round ${c.latest} · ${esc(R.Course||"")}`,`<div class="sc-lb"><div>${dr.slice(0,5).map(line).join("")}</div><div class="sc-win"><div><small>Best front 9</small><b>${esc(f.name)}</b><em>${f.val} points</em></div><div><small>Best back 9</small><b>${esc(b.name)}</b><em>${b.val} points</em></div></div></div>`]);
     const ms=D.Matches.filter(m=>m.Round==c.latest);
-    if(ms.some(m=>m.Result))S.push([`Round ${c.latest} matches`,`<div class="sc-m">${ms.map(m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div><span class="hg ${m.Result==="H"?"w":""}">${esc(m.Highgate)}</span><b class="res ${m.Result}">${lab}</b><span class="lg ${m.Result==="L"?"w":""}">${esc(m.Lodge)}</span></div>`}).join("")}</div>`])}
+    if(ms.some(m=>m.Result))S.push([`Round ${c.latest} matches`,`<div class="sc-m">${ms.map(m=>{const lab={H:"Highgate",L:"Lodge"}[m.Result]||(m.Result?"Halved":"To play");return `<div><span class="hg ${m.Result==="H"?"w":""}">${esc(nickStr(m.Highgate))}</span><b class="res ${m.Result}">${lab}</b><span class="lg ${m.Result==="L"?"w":""}">${esc(nickStr(m.Lodge))}</span></div>`}).join("")}</div>`])}
   const nx=D.Rounds.find(r=>!D.Scores.some(s=>s.Round==r.Round));
   if(nx){const g={};D.Pairings.filter(p=>p.Round==nx.Round).forEach(p=>(g[p.Group]??={t:p.TeeTime,p:[]}).p.push(p.Player));const ks=Object.keys(g).sort((a,b)=>a-b);
-    if(ks.length)S.push([`Next up · Round ${nx.Round} · ${esc(nx.Course)}`,`<div class="sc-tee">${ks.map(k=>`<div><b>${esc(g[k].t)}</b><span>${g[k].p.map(n=>`<i class="${((c.byName[n]||{Team:"L"}).Team)[0]}">${esc(n)}</i>`).join(" ")}</span></div>`).join("")}</div>`])}
+    if(ks.length)S.push([`Next up · Round ${nx.Round} · ${esc(nx.Course)}`,`<div class="sc-tee">${ks.map(k=>`<div><b>${esc(g[k].t)}</b><span>${g[k].p.map(n=>`<i class="${((c.byName[n]||{Team:"L"}).Team)[0]}">${esc(nick(n))}</i>`).join(" ")}</span></div>`).join("")}</div>`])}
   const cnt=(a)=>{const o={};a.forEach(x=>o[x.Player]=(o[x.Player]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5)},fn={};D.Fines.forEach(f=>fn[f.Player]=(fn[f.Player]||0)+num(f.Amount));
   const ld=D.LongDrive.filter(x=>/^y/i.test(x.Fairway)).sort((a,b)=>parseFloat(b.Distance)-parseFloat(a.Distance)).slice(0,5),fl=Object.entries(fn).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  if(D.NearestPin.length||ld.length||fl.length)S.push(["Competitions",`<div class="sc-3" style="grid-template-columns:repeat(${1+(pageOn("pin")?1:0)+(pageOn("bombers")?1:0)},1fr)">${pageOn("pin")?`<div><h4>Nearest the Pin</h4>${cnt(D.NearestPin).map(([n,v])=>`<p><span>${esc(n)}</span><b>${v}</b></p>`).join("")||"<p>–</p>"}</div>`:""}${pageOn("bombers")?`<div><h4>Bombers</h4>${ld.map(x=>`<p><span>${esc(x.Player)}</span><b>${esc(x.Distance)}</b></p>`).join("")||"<p>–</p>"}</div>`:""}<div><h4>Wall of Shame</h4>${fl.map(([n,v])=>`<p><span>${esc(n)}</span><b class="dn">£${v.toFixed(0)}</b></p>`).join("")||"<p>–</p>"}</div></div>`]);
+  if(D.NearestPin.length||ld.length||fl.length)S.push(["Competitions",`<div class="sc-3" style="grid-template-columns:repeat(${1+(pageOn("pin")?1:0)+(pageOn("bombers")?1:0)},1fr)">${pageOn("pin")?`<div><h4>Nearest the Pin</h4>${cnt(D.NearestPin).map(([n,v])=>`<p><span>${esc(n)}</span><b>${v}</b></p>`).join("")||"<p>–</p>"}</div>`:""}${pageOn("bombers")?`<div><h4>Bombers</h4>${ld.map(x=>`<p><span>${esc(x.Player)}</span><b>${esc(x.Distance)}</b></p>`).join("")||"<p>–</p>"}</div>`:""}<div><h4>Wall of Shame</h4>${fl.map(([n,v])=>`<p><span>${esc(nick(n))}</span><b class="dn">£${v.toFixed(0)}</b></p>`).join("")||"<p>–</p>"}</div></div>`]);
   const A=auc(),bs=Object.entries(A.B).sort((a,b)=>b[1].net-a[1].net).slice(0,8);
-  if(bs.length)S.push([`Auction · £${A.total.toFixed(0)} bet`,`<div class="sc-lb"><div>${bs.map(([n,m],i)=>`<div class="sc-r"><b class="p">${i+1}</b><span class="nm">${esc(n)}</span><b class="pt ${m.net<0?"dn":"up"}">${fm(m.net)}</b></div>`).join("")}</div></div>`]);
+  if(bs.length)S.push([`Auction · £${A.total.toFixed(0)} bet`,`<div class="sc-lb"><div>${bs.map(([n,m],i)=>`<div class="sc-r"><b class="p">${i+1}</b><span class="nm">${esc(nick(n))}</span><b class="pt ${m.net<0?"dn":"up"}">${fm(m.net)}</b></div>`).join("")}</div></div>`]);
   const ph=[...D.Photos].filter(x=>!/^video/i.test(x.Type||"")).reverse().slice(0,4);
   if(ph.length)S.push(["Latest photos",`<div class="sc-ph">${ph.map(x=>`<img src="${esc(pic(x.URL))}" alt="">`).join("")}</div>`]);
   const an=annList()[0];if(an)S.push(["Announcement",`<div class="sc-an"><b>${esc(an.Title)}</b><p>${esc(an.Text)}</p></div>`]);
