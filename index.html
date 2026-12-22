@@ -451,7 +451,7 @@ function viewHome(c){
    leader:`<h2>Individual leader</h2>${lead?`<a class="card lead-card" href="#board">${avt(lead.name,"lg")}<div><b>${esc(lead.name)}</b><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div></div><div class="pts"><b class="num">${lead.total}</b><small>points</small></div></a>`:`<p class="empty">Scores arrive after round 1.</p>`}`,
    nextup:`<h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}`,
    departure:`<h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.title)} · ${esc(nd.time||"TBC")}</b> <span class="cap">${fd(nd.date)}</span><div class="cap">${esc(nd.where)}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>`,
-   weather:`<h2>Weather</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>`,
+   weather:`<h2>Weather in Paphos</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>`,
    photos:`<h2>Latest photos</h2>${ph.length?`<div class="photos">${photoGrid(ph)}</div>`:`<p class="empty">No photos yet. They'll appear here as soon as the first one is added.</p>`}`,
    announcements:`<h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b>${isY(a.Pinned)?' <span class="chip">Pinned</span>':""}<div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}`,
    itinerary:`<h2>Coming up</h2>${upNext(3)}`,
