@@ -25,12 +25,19 @@ function priv() {
 function secret() { let s = props.getProperty('SECRET'); if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('SECRET', s); } return s; }
 const hex = bytes => bytes.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
 const hashPin = (player, pin) => hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, secret() + '|' + String(player).toLowerCase() + '|' + pin));
-function normPin(s) {   // a birthday in any common layout becomes ddmmyyyy; anything else keeps its digits
+function normPin(s) {   // a birthday in any common layout becomes ddmmyyyy (day, month, year); anything else keeps its digits
   s = String(s || '').trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
   if (m) return m[3].padStart(2,'0') + m[2].padStart(2,'0') + m[1];
   m = /^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/.exec(s);
   if (m) return m[1].padStart(2,'0') + m[2].padStart(2,'0') + m[3];
-  return s.replace(/\D/g, '');
+  const d = s.replace(/\D/g, '');
+  if (d.length === 8) {
+    const ok = x => +x.slice(0,2) >= 1 && +x.slice(0,2) <= 31 && +x.slice(2,4) >= 1 && +x.slice(2,4) <= 12 && +x.slice(4) >= 1900 && +x.slice(4) <= 2100;
+    if (ok(d)) return d;                                   // DDMMYYYY (the UK way round)
+    const ymd = d.slice(6) + d.slice(4,6) + d.slice(0,4); if (ok(ymd)) return ymd;            // YYYYMMDD
+    const ydm = d.slice(4,6) + d.slice(6) + d.slice(0,4); if (ok(ydm)) return ydm;            // YYYYDDMM
+  }
+  return d;
 }
 function sign(body) { return hex(Utilities.computeHmacSha256Signature(body, secret())); }
 function makeToken(player) { const body = Utilities.base64EncodeWebSafe(JSON.stringify({p:player, e:Date.now() + TOKEN_DAYS*864e5})); return body + '.' + sign(body); }

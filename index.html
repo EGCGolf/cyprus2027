@@ -57,7 +57,7 @@ header{position:sticky;top:0;z-index:5;align-items:center}header h1{font-size:24
 .live i{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.3}}
 .card{border-radius:16px;box-shadow:0 1px 3px rgba(14,42,71,.06)}
 a.card{display:block;color:inherit;text-decoration:none}
-.hero{margin:-14px -14px 14px;padding:46px 18px 24px;color:#fff;background:linear-gradient(180deg,rgba(14,42,71,.25),rgba(14,42,71,.88)),url(hero.jpg) center/cover,linear-gradient(160deg,#f6a15a,#0e2a47 70%)}
+.hero{margin:-14px -14px 14px;padding:46px 18px 24px;color:#fff;background:linear-gradient(180deg,rgba(14,42,71,.25),rgba(14,42,71,.88)),url(hero.jpg) center/cover,url(https://cyprus27.lovable.app/__l5e/assets-v1/7bc39a73-282f-48d5-970a-48fd06f24280/cyprus-hero.jpg) center/cover,url(hero.svg) center/cover,linear-gradient(160deg,#f6a15a,#0e2a47 70%)}
 @media(min-width:760px){.hero{margin:0 0 14px;border-radius:16px}}
 .hero small{font:600 14px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9}.hero h2{font-size:46px;font-weight:800;line-height:1;margin:4px 0 8px}
 .pill{display:inline-block;background:var(--sun);color:#2a1300;font:700 16px "Barlow Condensed",sans-serif;padding:4px 14px;border-radius:20px;margin-top:8px}
@@ -277,6 +277,9 @@ body.bigscreen{background:#0a1430;padding:0;overflow:hidden}body.bigscreen heade
 .notice{background:#fff3cd;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:14px;color:#3a2a00}.notice div+div{border-top:1px solid rgba(0,0,0,.1);margin-top:8px;padding-top:8px}.notice p{margin:4px 0;font-size:16px}.notice small{opacity:.7}
 .lockp input,.pp input{width:100%;margin:6px 0;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff}
 .pp label{display:block;font-weight:600;font-size:14px;margin-top:10px}.pp label small{font-weight:400;color:var(--mute)}.chk{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}.chk input{width:22px;height:22px;min-height:0;margin:0}
+.dbox{display:flex;gap:6px;align-items:center;margin-top:6px}.dbox input{width:62px;text-align:center;margin:0!important}.dbox input:last-child{width:92px}.dbox span{color:var(--mute);font-weight:600}.dlab{font:600 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin-top:8px}
+.cup-h b{display:flex;align-items:center;gap:8px}.cup-h b.lg{justify-content:flex-end}.tlogo{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:50%;padding:3px;flex:none}.sc-t b{display:flex;align-items:center;justify-content:center;gap:.5em}.sc-t .tlogo{width:2.2em;height:2.2em}
+.cup-h small{white-space:nowrap;letter-spacing:.08em;font-size:11px}.tlogo{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -340,9 +343,10 @@ function calc(){
 const teamDot=t=>`<span class="tm t-${t[0]}"></span>`;
 const mv=m=>m>0?`<span class="up">▲${m}</span>`:m<0?`<span class="dn">▼${-m}</span>`:`<span class="fl">–</span>`;
 
+const tlogo=t=>{const u=teamLogo(t);return u?`<img class="tlogo" src="${esc(u)}" alt="${t} logo">`:""};
 function scoreboard(c){
   const tot=Math.max(c.avail,1),w=Math.floor(c.avail/2)+1;
-  return `<div class="cup"><div class="cup-h"><b class="hg">Highgate</b><small>Team score</small><b class="lg">Lodge</b></div>
+  return `<div class="cup"><div class="cup-h"><b class="hg">${tlogo("Highgate")}Highgate</b><small>Team score</small><b class="lg">Lodge${tlogo("Lodge")}</b></div>
   <div class="cup-n"><span class="num hg">${fmtP(c.H)}</span><i>–</i><span class="num lg">${fmtP(c.L)}</span></div>
   <div class="cup-bar" role="img" aria-label="Team points"><i style="left:0;width:${c.H/tot*100}%;background:var(--highgate)"></i><i style="right:0;width:${c.L/tot*100}%;background:var(--silver)"></i><u></u></div>
   <p>${w} to win · ${fmtP(c.avail-c.H-c.L)} points still to play${D.Rounds.some(r=>num(r.PointsPerWin)>1)?" · Final round counts double":""}</p></div>`;
@@ -401,11 +405,15 @@ const getTok=()=>{try{return localStorage.getItem(tokKey())||acc.mem}catch(e){re
 const putTok=(t,keep)=>{acc.mem=t;try{if(keep&&t)localStorage.setItem(tokKey(),t);else localStorage.removeItem(tokKey())}catch(e){}};
 async function pub(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)}),t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("The server did not answer properly")}}
 async function accLoad(){const t=getTok();if(!t||acc.busy)return;acc.busy=true;acc.tried=true;try{const j=await pub({action:"me",token:t});if(j.ok){acc.data=j.data;acc.loaded=true}else{putTok("",false);acc.dead=true}}catch(e){acc.err="Could not check your PIN just now."}acc.busy=false;draw()}
-async function accUnlock(){const pin=(document.getElementById("pinIn").value||"").trim(),keep=document.getElementById("pinKeep").checked;if(!pin){acc.err="Enter your PIN";draw();return}acc.busy=true;acc.err="";draw();
+async function accUnlock(){let pin;
+  if(acc.alt){pin=(document.getElementById("pinIn").value||"").trim();if(!pin){acc.err="Enter your PIN";draw();return}}
+  else{const v=dbVals("pinDob");if(!v[0]||!v[1]||v[2].length!==4){acc.err="Please fill in the day, month and year of your birthday.";draw();return}
+    if(+v[1]<1||+v[1]>12){acc.err="The month must be between 01 and 12. Type the day first, then the month.";draw();return}if(+v[0]<1||+v[0]>31){acc.err="The day must be between 01 and 31.";draw();return}pin=v[0].padStart(2,"0")+v[1].padStart(2,"0")+v[2]}
+  const keep=document.getElementById("pinKeep").checked;acc.busy=true;acc.err="";draw();
   try{const j=await pub({action:"unlock",player:meName,pin});if(j.ok){acc.data=j.data;acc.loaded=true;acc.dead=false;putTok(j.token,keep)}else acc.err=j.error||"That did not work"}catch(e){acc.err="Could not reach the server. Check your signal."}acc.busy=false;draw()}
 function accLock(){putTok("",false);accReset();draw()}
 const dashHas=k=>ordered(DASH_DEF,DASH_OFF,"dash").includes(k);
-const lockPanel=()=>`<div class="card lockp"><b>🔒 Private section</b><p class="cap">Your trip account and passport details are protected. Enter your PIN: your date of birth as DDMMYYYY (for example 15031975), unless the organiser has given you a different one.</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Your PIN" onkeydown="if(event.key==='Enter')accUnlock()"><label class="chk"><input type="checkbox" id="pinKeep" checked> Remember me on this phone</label><button type="button" class="btn" style="width:100%;border:0" onclick="accUnlock()"${acc.busy?" disabled":""}>${acc.busy?"Checking…":"Unlock"}</button>${acc.err?`<p class="cap dn">${esc(acc.err)}</p>`:""}</div>`;
+const lockPanel=()=>`<div class="card lockp"><b>🔒 Private section</b><p class="cap">Your trip account and passport details are protected. ${acc.alt?"Enter the PIN the organiser gave you.":"Your PIN is your date of birth. Type the day, then the month, then the year. For example 15 March 1975 is 15 / 03 / 1975."}</p>${acc.alt?`<input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Your PIN" onkeydown="if(event.key==='Enter')accUnlock()">`:`<div class="dlab">Day / Month / Year</div>${dateBox("pinDob","")}`}<label class="chk"><input type="checkbox" id="pinKeep" checked> Remember me on this phone</label><button type="button" class="btn" style="width:100%;border:0" onclick="accUnlock()"${acc.busy?" disabled":""}>${acc.busy?"Checking…":"Unlock"}</button>${acc.err?`<p class="cap dn">${esc(acc.err)}</p>`:""}<p class="cap"><a href="#me" onclick="acc.alt=!acc.alt;acc.err='';draw();return false">${acc.alt?"Use my date of birth instead":"I was given a different PIN"}</a></p></div>`;
 const privateGate=()=>`<h2>Private</h2>${getTok()&&!acc.dead&&!acc.loaded&&!acc.err?'<p class="empty">Checking…</p>':lockPanel()}`;
 const lockLink=()=>`<p class="cap"><a href="#me" onclick="accLock();return false">Lock this section</a></p>`;
 function acct(){const d=acc.data;if(!d||!d.account)return null;const A=d.account,items=[["Trip",num(A.TripCost)],["Flights",num(A.Flights)]];if(num(A.Adjustment))items.push([A.Note||"Adjustment",num(A.Adjustment)]);
@@ -426,15 +434,18 @@ function passportBlock(){
   const P=acc.data.passport||{},done=!!P.PassportNumber;
   return `<h2>Passport details</h2><p class="cap">${done?"We have your details. Please check them and update anything that is wrong.":"Please add your passport details so flights can be booked. Only the organiser can see them."}</p><div class="card pp">
   <label>Full name, as shown on your passport (include middle names)<input id="pp_name" value="${esc(P.FullName||"")}" autocomplete="off"></label>
-  <label>Date of birth<input id="pp_dob" type="date" value="${esc(P.DOB||"")}"></label>
+  <label>Date of birth <small>(day / month / year)</small>${dateBox("pp_dob",P.DOB||"")}</label>
   <label>Passport number<input id="pp_num" value="${esc(P.PassportNumber||"")}" autocapitalize="characters" autocomplete="off"></label>
-  <label>Passport expiry date<input id="pp_exp" type="date" value="${esc(P.Expiry||"")}"></label>
+  <label>Passport expiry date <small>(day / month / year)</small>${dateBox("pp_exp",P.Expiry||"")}</label>
   <label>Nationality <small>(leave blank if English)</small><input id="pp_nat" value="${esc(P.Nationality||"")}" autocomplete="off"></label>
   <button type="button" class="btn" style="width:100%;border:0;margin-top:10px" onclick="ppSave()">${done?"Save changes":"Submit details"}</button>
   ${acc.msg?`<p class="cap up">${esc(acc.msg)}</p>`:""}${P.Updated?`<p class="cap">Last updated ${esc(P.Updated)}</p>`:""}<p class="cap">Stored privately and used only for booking the trip.</p></div>${dashHas("account")?"":lockLink()}`;
 }
-async function ppSave(){const g=i=>(document.getElementById(i).value||"").trim(),f={FullName:g("pp_name"),DOB:g("pp_dob"),PassportNumber:g("pp_num"),Expiry:g("pp_exp"),Nationality:g("pp_nat")};
-  if(!f.FullName||!f.DOB||!f.PassportNumber||!f.Expiry){acc.msg="";alert("Please fill in your full name, date of birth, passport number and expiry date.");return}
+async function ppSave(){const g=i=>(document.getElementById(i).value||"").trim(),dob=dbGet("pp_dob"),exp=dbGet("pp_exp"),f={FullName:g("pp_name"),DOB:dob,PassportNumber:g("pp_num"),Expiry:exp,Nationality:g("pp_nat")};
+  if(!f.FullName||!f.PassportNumber){alert("Please fill in your full name and passport number.");return}
+  if(!dob){alert("Please check your date of birth. Type the day, then the month, then the year, for example 15 / 03 / 1975.");return}
+  if(!exp){alert("Please check the expiry date. Type the day, then the month, then the year, for example 30 / 06 / 2031.");return}
+  if(exp<new Date().toISOString().slice(0,10)){alert("That expiry date has already passed. Please check it.");return}
   try{const j=await pub({action:"savePassport",token:getTok(),fields:f});if(j.ok){acc.data.passport=j.passport;acc.msg="Saved. Thank you!"}else if(j.expired){putTok("",false);accReset();acc.err="Please unlock again."}else alert(j.error||"That did not save")}catch(e){alert("Could not reach the server. Check your signal and try again.")}draw()}
 const closedPage=()=>`<div class="card"><b>This page isn't open yet</b><div class="cap">The organiser will switch it on at the right point in the trip. <a href="#home">Back to Home</a></div></div>`;
 function viewHome(c){
@@ -451,7 +462,7 @@ function viewHome(c){
    leader:`<h2>Individual leader</h2>${lead?`<a class="card lead-card" href="#board">${avt(lead.name,"lg")}<div><b>${esc(lead.name)}</b><div class="cap">${lead.team} · after ${c.latest} round${c.latest>1?"s":""}</div></div><div class="pts"><b class="num">${lead.total}</b><small>points</small></div></a>`:`<p class="empty">Scores arrive after round 1.</p>`}`,
    nextup:`<h2>Next up · Round ${esc(next.Round)}</h2><p class="cap">${esc(next.Course)}${next.Date?" · "+fd(next.Date):""} · first tee ${esc(next.FirstTee)}</p>${tees(next.Round)}`,
    departure:`<h2>Next departure</h2><div class="card">${nd?`<b>${esc(nd.title)} · ${esc(nd.time||"TBC")}</b> <span class="cap">${fd(nd.date)}</span><div class="cap">${esc(nd.where)}</div>`:`<span class="empty">Nothing scheduled yet.</span>`}</div>`,
-   weather:`<h2>Weather in Paphos</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>`,
+   weather:`<h2>Weather</h2><div class="wx" id="wx">${wxHtml||"Loading weather…"}</div>`,
    photos:`<h2>Latest photos</h2>${ph.length?`<div class="photos">${photoGrid(ph)}</div>`:`<p class="empty">No photos yet. They'll appear here as soon as the first one is added.</p>`}`,
    announcements:`<h2>Announcements</h2>${ann.map(a=>`<div class="card"><b>${esc(a.Title)}</b>${isY(a.Pinned)?' <span class="chip">Pinned</span>':""}<div>${esc(a.Text)}</div><div class="cap">${esc(a.Date)}</div></div>`).join("")||'<p class="empty">Nothing yet.</p>'}`,
    itinerary:`<h2>Coming up</h2>${upNext(3)}`,
@@ -582,6 +593,16 @@ function viewCourse(c){
   <h2>Team matches</h2>${ms.length?`<div class="card">${ms.map(mrow).join("")}</div>`:`<p class="empty">Matches not set yet.</p>`}
   <div class="tabs">${D.Rounds.map(x=>`<button class="${x.Round===R.Round?"on":""}" onclick="location.hash='#course/${esc(x.Round)}'">R${esc(x.Round)}</button>`).join("")}</div>`;
 }
+const zz=n=>String(n).padStart(2,"0");
+const isoDate=s=>{s=String(s||"").trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(m)return `${m[1]}-${zz(m[2])}-${zz(m[3])}`;m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(s);
+  if(m){let d=+m[1],mo=+m[2];const y=m[3].length===2?"20"+m[3]:m[3];if(mo>12&&d<=12)[d,mo]=[mo,d];return `${y}-${zz(mo)}-${zz(d)}`}
+  if(/[a-z]{3}/i.test(s)){const t=Date.parse(s+" 12:00");if(!isNaN(t)){const d=new Date(t);return `${d.getFullYear()}-${zz(d.getMonth()+1)}-${zz(d.getDate())}`}}return s};
+const uk=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate(s));return m?`${m[3]}/${m[2]}/${m[1]}`:String(s||"")};
+const dateBox=(id,iso)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");return `<div class="dbox" id="${id}"><input inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day" value="${m?m[3]:""}" oninput="dbNext(this,2)"><span>/</span><input inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month" value="${m?m[2]:""}" oninput="dbNext(this,2)"><span>/</span><input inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year" value="${m?m[1]:""}" oninput="dbNext(this,4)"></div>`};
+const dbNext=(el,n)=>{el.value=el.value.replace(/\D/g,"");if(el.value.length>=n){const nx=el.nextElementSibling&&el.nextElementSibling.nextElementSibling;if(nx)nx.focus()}};
+const dbVals=id=>[...document.querySelectorAll("#"+id+" input")].map(x=>x.value.trim());
+const dbGet=id=>{const v=dbVals(id);if(!v[0]||!v[1]||v[2].length!==4)return "";const d=+v[0],m=+v[1],y=+v[2];if(d<1||d>31||m<1||m>12||y<1900||y>2100)return "";const t=new Date(Date.UTC(y,m-1,d));if(t.getUTCMonth()!==m-1)return "";return `${y}-${zz(m)}-${zz(d)}`};
+function normDates(){const f=o=>{if(o&&o.Date)o.Date=isoDate(o.Date)};(D.Rounds||[]).forEach(f);(D.Itinerary||[]).forEach(f);(D.Transport||[]).forEach(f);if(D.cfg)["Departure","PaymentDue"].forEach(k=>{if(D.cfg[k])D.cfg[k]=isoDate(D.cfg[k])})}
 const nick=n=>{const p=(D.Players||[]).find(x=>x.Name===n);return p&&p.Nickname?p.Nickname:n},nickStr=t=>String(t||"").split(" & ").map(nick).join(" & ");
 const pLink=(n,cls)=>`<a class="${cls||"pn"}" href="#player/${encodeURIComponent(n)}">${esc(n)}</a>`;
 function matchStats(){
@@ -831,7 +852,7 @@ let scrIdx=0,scrTimer=null,scrPause=false,scrFlag=true,scrKeys=false,scrLock=nul
 function scrSlides(c){
   const S=[],M=matchStats(),sec=(a,l)=>`<div class="sc-r ${a}"><span class="nm">${l}</span></div>`,pm=prizeMap();
   const w=Math.floor(c.avail/2)+1,bar=`<div class="sc-bar"><i style="left:0;width:${c.H/Math.max(c.avail,1)*100}%;background:var(--highgate)"></i><i style="right:0;width:${c.L/Math.max(c.avail,1)*100}%;background:var(--silver)"></i><u></u></div>`;
-  S.push(["Team score",`<div class="sc-cup"><div class="sc-t"><b class="hg">Highgate</b><b class="lg">Lodge</b></div><div class="sc-n"><span class="hg">${fmtP(c.H)}</span><i>–</i><span class="lg">${fmtP(c.L)}</span></div>${bar}<p>${w} to win · ${fmtP(c.avail-c.H-c.L)} points still to play</p></div><div class="sc-days">${D.Rounds.map(r=>{const d=M.day[r.Round]||{H:0,L:0,n:0,t:0};return `<div><small>Round ${esc(r.Round)} · ${esc(r.Course)}</small><b>${fmtP(d.H)} – ${fmtP(d.L)}</b><em>${d.n} of ${d.t} matches</em></div>`}).join("")}</div>`]);
+  S.push(["Team score",`<div class="sc-cup"><div class="sc-t"><b class="hg">${tlogo("Highgate")}Highgate</b><b class="lg">Lodge${tlogo("Lodge")}</b></div><div class="sc-n"><span class="hg">${fmtP(c.H)}</span><i>–</i><span class="lg">${fmtP(c.L)}</span></div>${bar}<p>${w} to win · ${fmtP(c.avail-c.H-c.L)} points still to play</p></div><div class="sc-days">${D.Rounds.map(r=>{const d=M.day[r.Round]||{H:0,L:0,n:0,t:0};return `<div><small>Round ${esc(r.Round)} · ${esc(r.Course)}</small><b>${fmtP(d.H)} – ${fmtP(d.L)}</b><em>${d.n} of ${d.t} matches</em></div>`}).join("")}</div>`]);
   const rows=c.rows.filter(r=>r.total>0).sort((a,b)=>a.pos-b.pos);
   if(rows.length){const line=r=>`<div class="sc-r ${r.team[0]}"><b class="p">${r.pos}</b><span class="nm">${esc(r.name)}</span><em class="${r.move>0?"up":r.move<0?"dn":"fl"}">${r.move>0?"▲"+r.move:r.move<0?"▼"+(-r.move):""}</em><b class="pt">${r.total}</b></div>`;
     S.push([`Leaderboard · after round ${c.latest}`,`<div class="sc-lb"><div>${rows.slice(0,10).map(line).join("")}</div><div>${rows.slice(10,20).map(line).join("")}</div></div>`])}
@@ -891,7 +912,7 @@ function panelize(k){
   const ft=document.createElement("p");ft.className="foot";ft.textContent="Scores update automatically every minute";app.append(ft);
 }
 function draw(){
-  D.Photos=(D.Photos||[]).filter(x=>!isY(x.Hidden));if(!pageOn("pin"))D.NearestPin=[];if(!pageOn("bombers"))D.LongDrive=[];c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
+  normDates();D.Photos=(D.Photos||[]).filter(x=>!isY(x.Hidden));if(!pageOn("pin"))D.NearestPin=[];if(!pageOn("bombers"))D.LongDrive=[];c0=calc();const hp=(location.hash||"#home").slice(1).split("/"),k0=hp[0],k=VIEWS[k0]?k0:"home",v=VIEWS[k];try{routeArg=decodeURIComponent(hp.slice(1).join("/"))}catch(e){routeArg=""}
   document.body.classList.toggle("bigscreen",k==="screen");if(k==="screen"){document.getElementById("app").innerHTML=viewScreen(c0);scrStart();return}scrStop();
   document.getElementById("app").innerHTML=(SHEET_ID?"":`<div class="demo">Showing demo data. Add your Google Sheet ID to see the real trip.</div>`)+((k!=="home"&&k!=="more"&&!pageOn(k==="player"?"board":k==="course"?"courses":k))?closedPage():v[1](c0));
   panelize(k);

@@ -50,7 +50,7 @@ button .ic{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.del{colo
 .lr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line)}.lr:first-child{border-top:0}.lr .t{flex:1;font-weight:600}.lr .mv{min-height:40px;width:44px;padding:0;display:grid;place-items:center}.lr .mv .ic{margin:0}
 button.sw{width:52px;height:30px;min-height:0;flex:none;border-radius:15px;border:0;background:var(--silver);position:relative;padding:0}button.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}button.sw.on{background:var(--fairway)!important}button.sw.on:after{left:25px}
 .pc img{min-height:150px;background:var(--sec)}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.kv small{display:block}.kv b{font-weight:600;overflow-wrap:anywhere}
+.dn{color:#c0392b}.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.kv small{display:block}.kv b{font-weight:600;overflow-wrap:anywhere}
 </style></head><body>
 <header><div class="hbar"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.12)"/><path d="M12 50c8-6 30-6 40 0" stroke="#3aa468" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M28 46V12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M30 13l20 8-20 8z" fill="#97cf45"/></svg><div><b>Cyprus Golf Tour</b><small>Organiser</small></div></div><a class="hl" href="index.html" target="_blank" rel="noopener">View site</a></div></header>
 <main>
@@ -96,7 +96,7 @@ const badge=t=>{const x=status(t);if(!x)return '<span class="badge none">0</span
 function show(){
   const R=(D.Rounds||[]).find(x=>x.Round==round)||{};
   $("rounds").innerHTML=["1","2","3","4"].map(r=>`<button class="${r==round?"on":""}" onclick="round='${r}';lots={};matchState=null;show()">Round ${r}</button>`).join("");
-  $("rlabel").textContent=[R.Course,R.Date,R.Format].filter(Boolean).join(" · ");
+  $("rlabel").textContent=[R.Course,R.Date&&uk(R.Date),R.Format].filter(Boolean).join(" · ");
   const T=["Pairings","Scores","Results","Pair scores","Countback","Auction","Quick add","Fines","Announce","Photos","Pages","PINs","Passports"].filter(t=>t!=="Quick add"||adminOn("pin")||adminOn("bombers")),noRound=["Announce","Photos","Pages","PINs","Passports"].includes(tab);$("rounds").style.display=noRound?"none":"";$("rlabel").style.display=noRound?"none":"";
   $("tabs").innerHTML=T.map(t=>`<button class="${t==tab?"on":""}" onclick="tab='${t}';show()">${aico(NAVI[t])}<span>${t}</span>${badge(t)}</button>`).join("");
   const sc=document.querySelector("#tabs .on");if(sc&&sc.scrollIntoView)sc.scrollIntoView({inline:"center",block:"nearest"});
@@ -202,11 +202,22 @@ function pinsPane(){
   const has=Object.fromEntries(PS.map(r=>[r.Player,r])),missing=players().map(p=>p.Name).filter(n=>!has[n]);
   return `<small>Players unlock their trip account and passport form with a PIN. Use their birthday as DD/MM/YYYY, or make a random PIN for anyone you don't have a birthday for. PINs are stored scrambled, so an existing one can't be shown: make a new one if someone forgets.</small>
   ${GEN?`<div class="card"><b>New PINs (shown once, copy them now)</b>${GEN.map(g=>`<div class="lr"><span class="t">${esc(g.Player)}</span><b class="num" style="font-size:22px">${g.Pin}</b></div>`).join("")}<div class="row"><button onclick="copyGen()">${aico("copy")}Copy all</button><button onclick="GEN=null;show()">Done</button></div></div>`:""}
-  <h2>Set from birthdays</h2><div class="card"><div class="cap">One per line: name, birthday. Names must match the Players tab exactly.</div><textarea id="bd" rows="6" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;margin-top:6px" placeholder="Phil Jackson, 15/03/1975"></textarea><button class="save" onclick="saveBd()">Save birthdays</button></div>
+  <h2>Set from birthdays</h2><div class="card"><div class="cap">One per line: name, then birthday as <b>DD/MM/YYYY</b> (day first, then month, then year). For example <b>Phil Jackson, 15/03/1975</b> is 15 March 1975. Use the slashes. Names must match the Players tab exactly.</div><textarea id="bd" rows="6" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;margin-top:6px" placeholder="Phil Jackson, 15/03/1975"></textarea><div class="row"><button onclick="bdCheck()">Check</button></div><div id="bdprev"></div></div>
   <h2>Players</h2><div class="card">${players().map((p,i)=>{const r=has[p.Name];return `<div class="lr"><span class="t">${esc(p.Name)}<br><small>${r?(r.Kind==="generated"?"Random PIN":"Birthday")+" · set "+esc(r.Set):"No PIN yet"}</small></span><button onclick="genFor([${i}])">${r?"New PIN":"Make PIN"}</button></div>`}).join("")}</div>
   <button class="save" ${missing.length?"":"disabled"} onclick="genFor(null)">Make PINs for ${missing.length} without one</button>`;
 }
-async function saveBd(){const rows=$("bd").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(.*?)[,\t;]\s*(.+)$/.exec(l);return m?{Player:m[1].trim(),Pin:m[2].trim()}:null}).filter(Boolean);if(!rows.length)return toast("Nothing to save",1);
+let BD=[];
+function parseBd(line){const m=/^(.*?)[,\t;]\s*(.+)$/.exec(line.trim());if(!m)return{line,bad:"Put a comma between the name and the birthday"};const name=m[1].trim(),raw=m[2].trim();let d,mo,y,x;
+  if(x=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw)){y=+x[1];mo=+x[2];d=+x[3]}
+  else if(x=/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/.exec(raw)){d=+x[1];mo=+x[2];y=+x[3]}
+  else if(x=/^(\d{2})(\d{2})(\d{4})$/.exec(raw)){d=+x[1];mo=+x[2];y=+x[3]}
+  else return{line,name,bad:"Use DD/MM/YYYY, for example 15/03/1975"};
+  if(mo<1||mo>12||d<1||d>31||y<1900||y>2100||new Date(Date.UTC(y,mo-1,d)).getUTCMonth()!==mo-1)return{line,name,bad:"That is not a real date. Day comes first, then the month."};
+  const known=players().some(p=>p.Name===name);if(!known)return{line,name,bad:"No player called this on the Players tab"};
+  return{name,pin:`${zz(d)}${zz(mo)}${y}`,text:`${d} ${MONTHS[mo-1]} ${y}`}}
+function bdCheck(){BD=$("bd").value.split("\n").map(l=>l.trim()).filter(Boolean).map(parseBd);const ok=BD.filter(x=>!x.bad);
+  $("bdprev").innerHTML=BD.map(x=>x.bad?`<div class="lr"><span class="t dn">${esc(x.line)}<br><small>${esc(x.bad)}</small></span></div>`:`<div class="lr"><span class="t">${esc(x.name)}</span><b>${esc(x.text)}</b></div>`).join("")+(ok.length?`<button class="save" style="position:static" onclick="saveBd()">Save ${ok.length} birthday${ok.length>1?"s":""}</button>`:"")}
+async function saveBd(){const rows=BD.filter(x=>!x.bad).map(x=>({Player:x.name,Pin:x.pin}));if(!rows.length)return toast("Nothing to save",1);
   const j=await post({action:"setPins",kind:"birthday",rows});if(!j.ok)return j.error&&toast(j.error,1);PS=null;toast(`${j.set.length} saved`+(j.bad.length?`. Not recognised: ${j.bad.join(", ")}`:""),!!j.bad.length);show()}
 async function genFor(idx){const has=new Set((PS||[]).map(r=>r.Player)),names=idx?idx.map(i=>players()[i].Name):players().map(p=>p.Name).filter(n=>!has.has(n));if(!names.length)return;
   const j=await post({action:"genPins",players:names});if(!j.ok)return j.error&&toast(j.error,1);GEN=j.pins;PS=null;show()}
@@ -215,10 +226,10 @@ function passPane(){
   if(!PP){rd("Passports").then(r=>{PP=r;show()}).catch(e=>{toast(e.message,1);PP=[];show()});return '<p class="cap">Loading…</p>'}
   const by=Object.fromEntries(PP.map(r=>[r.Player,r])),have=players().filter(p=>by[p.Name]).length,ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
   return `<small>${have} of ${players().length} submitted. Only you can see these.</small><div class="row"><button onclick="ppCsv()">${aico("download")}Download CSV</button><button onclick="ppRemind()">Remind those missing</button></div>
-  <div style="margin-top:10px">${players().map(p=>{const r=by[p.Name];return r?`<details class="card"><summary><span class="av ${p.Team[0]}">${esc(ini(p.Name))}</span> ${esc(p.Name)} <span class="badge ok">Submitted</span></summary><div class="kv"><div><small>Full name</small><b>${esc(r.FullName)}</b></div><div><small>Date of birth</small><b>${esc(r.DOB)}</b></div><div><small>Passport number</small><b>${esc(r.PassportNumber)}</b></div><div><small>Expiry</small><b>${esc(r.Expiry)}</b></div><div><small>Nationality</small><b>${esc(r.Nationality||"English")}</b></div><div><small>Updated</small><b>${esc(r.Updated||"")}</b></div></div></details>`:`<div class="card"><span class="av ${p.Team[0]}">${esc(ini(p.Name))}</span> ${esc(p.Name)} <span class="badge">Missing</span></div>`}).join("")}</div>
+  <div style="margin-top:10px">${players().map(p=>{const r=by[p.Name];return r?`<details class="card"><summary><span class="av ${p.Team[0]}">${esc(ini(p.Name))}</span> ${esc(p.Name)} <span class="badge ok">Submitted</span></summary><div class="kv"><div><small>Full name</small><b>${esc(r.FullName)}</b></div><div><small>Date of birth (DD/MM/YYYY)</small><b>${esc(uk(r.DOB))}</b></div><div><small>Passport number</small><b>${esc(r.PassportNumber)}</b></div><div><small>Expiry (DD/MM/YYYY)</small><b>${esc(uk(r.Expiry))}</b></div><div><small>Nationality</small><b>${esc(r.Nationality||"English")}</b></div><div><small>Updated</small><b>${esc(r.Updated||"")}</b></div></div></details>`:`<div class="card"><span class="av ${p.Team[0]}">${esc(ini(p.Name))}</span> ${esc(p.Name)} <span class="badge">Missing</span></div>`}).join("")}</div>
   <h2>Privacy</h2><div class="card"><div class="cap">Delete the passport details once the flights are booked.</div><div class="row"><button class="del" onclick="ppWipe()">${aico("trash-2")}Delete all passport details</button></div></div>`;
 }
-function ppCsv(){const H=["Player","FullName","DOB","PassportNumber","Expiry","Nationality","Updated"],q=v=>`"${String(v||"").replace(/"/g,'""')}"`,txt=[H.join(","),...PP.map(r=>H.map(h=>q(r[h])).join(","))].join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));a.download="passports.csv";a.click()}
+function ppCsv(){const H=["Player","FullName","DOB","PassportNumber","Expiry","Nationality","Updated"],q=v=>`"${String(v||"").replace(/"/g,'""')}"`,txt=[H.join(","),...PP.map(r=>H.map(h=>q(h==="DOB"||h==="Expiry"?uk(r[h]):r[h])).join(","))].join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));a.download="passports.csv";a.click()}
 async function ppRemind(){const by=new Set(PP.map(r=>r.Player)),miss=players().filter(p=>!by.has(p.Name));if(!miss.length)return toast("Everyone has submitted");if(!confirm(`Send a reminder to ${miss.length} players?`))return;
   if(await api("Notices","append",miss.map(p=>({Date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}),Player:p.Name,Message:"Please add your passport details on your dashboard so we can book your flights.",Status:"Active"}))))toast("Reminders sent")}
 async function ppWipe(){if(!confirm("Delete ALL passport details? This cannot be undone."))return;if(await api("Passports","replaceAll",[])){PP=null;toast("Passport details deleted");show()}}
@@ -237,6 +248,9 @@ function fines(){
 function addFine(){const p=$("qp").value,r=$("fr").value,a=$("fa").value;if(!p||!r||!a)return toast("Player, reason and amount are needed",1);add("Fines",{Date:new Date().toISOString().slice(0,10),Round:round,Player:p,Reason:r,Amount:a},["fr","fa"])}
 function addNtp(){const p=$("np").value,h=$("nh").value,d=$("nd").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("NearestPin",{Round:round,Hole:h,Player:p,Distance:d},["nh","nd"])}
 function addLd(){const p=$("lp").value,h=$("lh").value,d=$("ld").value;if(!p||!h||!d)return toast("Hole, player and distance are needed",1);add("LongDrive",{Round:round,Hole:h,Player:p,Distance:d,Fairway:$("lf").value},["lh","ld"])}
+const zz=n=>String(n).padStart(2,"0"),MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const isoDate=v=>{v=String(v||"").trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v);if(m)return `${m[1]}-${zz(m[2])}-${zz(m[3])}`;m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(v);if(m){let d=+m[1],mo=+m[2];const y=m[3].length===2?"20"+m[3]:m[3];if(mo>12&&d<=12)[d,mo]=[mo,d];return `${y}-${zz(mo)}-${zz(d)}`}return v};
+const uk=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate(v));return m?`${m[3]}/${m[2]}/${m[1]}`:String(v||"")};
 const isY=v=>/^(y|yes|1|true|x|on)/i.test(String(v||"")),isN=v=>/^(n|no|0|false|off)/i.test(String(v||""));
 const pic=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/.exec(u||"");return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w400`:u};
 /* ---- Announcements ---- */
